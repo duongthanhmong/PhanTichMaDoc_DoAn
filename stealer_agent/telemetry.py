@@ -1,5 +1,6 @@
 """OS process measurements; peaks belong to this process, not the whole machine."""
 import os
+import sys
 
 
 def process_memory():
@@ -22,11 +23,17 @@ def process_memory():
             fn.argtypes = [wintypes.HANDLE, ctypes.POINTER(Counters), wintypes.DWORD]
             if fn(kernel.GetCurrentProcess(), ctypes.byref(stats), stats.cb):
                 values.update(host_rss_bytes=stats.WorkingSetSize, host_peak_rss_bytes=stats.PeakWorkingSetSize)
-        else:
-            import resource
+        elif sys.platform.startswith('linux'):
             from pathlib import Path
-            values["host_peak_rss_bytes"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
-            values["host_rss_bytes"] = int(Path("/proc/self/statm").read_text().split()[1]) * os.sysconf("SC_PAGE_SIZE")
-    except (OSError, ValueError, IndexError, AttributeError):
+            # Read current RSS and high-water RSS from one proc status snapshot.
+            # Mixing an earlier getrusage peak with a later statm RSS can race
+            # with allocations performed while collecting the measurement.
+            fields = {line.partition(':')[0]: line.partition(':')[2].split()
+                      for line in Path('/proc/self/status').read_text().splitlines()}
+            current, peak = fields['VmRSS'], fields['VmHWM']
+            if current[1] == peak[1] == 'kB':
+                values.update(host_rss_bytes=int(current[0]) * 1024,
+                              host_peak_rss_bytes=int(peak[0]) * 1024)
+    except (OSError, ValueError, IndexError, AttributeError, KeyError):
         pass
     return values

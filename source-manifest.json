@@ -456,8 +456,8 @@
   },
   {
     "path": "scripts/publish_coursework.py",
-    "bytes": 4700,
-    "sha256": "344c1a2c9927de2a31676fb8f879ec4cfcbaa4839893b1886e6ff276af53ce3f"
+    "bytes": 5393,
+    "sha256": "56cf08bfa57c9ea6e7eab9cd1f5474b95e1c3517941e93ee3949c738e9c71f6a"
   },
   {
     "path": "scripts/pull_course_model.py",
@@ -591,8 +591,8 @@
   },
   {
     "path": "stealer_agent/telemetry.py",
-    "bytes": 1701,
-    "sha256": "083ed75545011eceacb286f3a5b96ce42f2c67614fa5d49dd1b78483276ff2f5"
+    "bytes": 2149,
+    "sha256": "743b574d939c3918f4ec4cc46d9ee1f0ce500274c908d5c94a3dc83aab0c3ca4"
   },
   {
     "path": "stealer_agent/transport.py",

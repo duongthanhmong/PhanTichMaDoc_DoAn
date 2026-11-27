@@ -49,16 +49,23 @@ def main():
     if run(['git','ls-remote','origin','refs/heads/main'],cwd=REPO).split()[0]!=head:
         raise RuntimeError('Remote main did not match pushed commit')
     tag=lock['tag']
-    existing=subprocess.run(['gh','release','view',tag,'--repo',remote,'--json','isDraft'],capture_output=True,text=True)
+    existing=subprocess.run(['gh','release','view',tag,'--repo',remote,'--json','isDraft,targetCommitish'],capture_output=True,text=True)
     if existing.returncode==0:
         if not json.loads(existing.stdout)['isDraft']:
             raise RuntimeError('Release already public; no silent replacement')
+        if json.loads(existing.stdout)['targetCommitish'] != head:
+            if run(['git','ls-remote','origin','refs/tags/'+tag],cwd=REPO):
+                raise RuntimeError('Existing tag has another target; no silent retagging')
+            subprocess.run(['gh','release','edit',tag,'--repo',remote,'--target',head],check=True)
     else:
         subprocess.run(['gh','release','create',tag,'--repo',remote,'--target',head,'--draft',
                         '--title','Buoi 4 - Real public samples and local SLM',
                         '--notes-file',str(ROOT/'docs/RELEASE_NOTES.md')],check=True)
+    release_id=json.loads(run(['gh','release','view',tag,'--repo',remote,'--json','databaseId']))['databaseId']
+    # The REST tag endpoint only returns published releases; drafts need an ID.
+    release_api=f'repos/{remote}/releases/{release_id}'
     for file,record in zip(paths,lock['assets']):
-        metadata=json.loads(run(['gh','api',f'repos/{remote}/releases/tags/{tag}']))
+        metadata=json.loads(run(['gh','api',release_api]))
         prior=next((a for a in metadata['assets'] if a['name']==record['file']),None)
         if prior:
             if prior.get('digest')=='sha256:'+record['sha256'] and prior['size']==record['bytes'] and prior['state']=='uploaded':
@@ -67,7 +74,7 @@ def main():
             raise RuntimeError('Existing remote asset differs; no silent replacement: '+record['file'])
         print('Uploading '+record['file']+' ('+str(record['bytes'])+' bytes)',flush=True)
         subprocess.run(['gh','release','upload',tag,'--repo',remote,file],check=True)
-    metadata=json.loads(run(['gh','api',f'repos/{remote}/releases/tags/{tag}']))
+    metadata=json.loads(run(['gh','api',release_api]))
     assets={a['name']:a for a in metadata['assets']}
     for expected in lock['assets']:
         actual=assets.get(expected['file'])
@@ -75,6 +82,9 @@ def main():
             actual.get('digest')!='sha256:'+expected['sha256'] or actual.get('state')!='uploaded'):
             raise RuntimeError('Remote asset verification failed; leave draft for inspection')
     subprocess.run(['gh','release','edit',tag,'--repo',remote,'--draft=false'],check=True)
+    metadata=json.loads(run(['gh','api',release_api]))
+    if metadata['draft']:
+        raise RuntimeError('GitHub still reports a draft release')
     receipt={'commit':head,'release_url':metadata['html_url'],'assets':len(assets),
              'remote_sizes_and_sha256_verified':True,'source_push_verified':True}
     out=ROOT/'evidence/local/publish-receipt.json'
