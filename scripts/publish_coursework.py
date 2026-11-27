@@ -64,16 +64,21 @@ def main():
     release_id=json.loads(run(['gh','release','view',tag,'--repo',remote,'--json','databaseId']))['databaseId']
     # The REST tag endpoint only returns published releases; drafts need an ID.
     release_api=f'repos/{remote}/releases/{release_id}'
+    pending=[]
+    metadata=json.loads(run(['gh','api',release_api]))
     for file,record in zip(paths,lock['assets']):
-        metadata=json.loads(run(['gh','api',release_api]))
         prior=next((a for a in metadata['assets'] if a['name']==record['file']),None)
         if prior:
             if prior.get('digest')=='sha256:'+record['sha256'] and prior['size']==record['bytes'] and prior['state']=='uploaded':
                 print('Already verified remote asset: '+record['file'],flush=True)
                 continue
             raise RuntimeError('Existing remote asset differs; no silent replacement: '+record['file'])
-        print('Uploading '+record['file']+' ('+str(record['bytes'])+' bytes)',flush=True)
-        subprocess.run(['gh','release','upload',tag,'--repo',remote,file],check=True)
+        pending.append(file)
+        print('Pending upload '+record['file']+' ('+str(record['bytes'])+' bytes)',flush=True)
+    if pending:
+        # gh uploads distinct files concurrently (bounded by its own worker pool).
+        # Previously verified assets are preserved; --clobber is never used.
+        subprocess.run(['gh','release','upload',tag,'--repo',remote,*pending],check=True)
     metadata=json.loads(run(['gh','api',release_api]))
     assets={a['name']:a for a in metadata['assets']}
     for expected in lock['assets']:

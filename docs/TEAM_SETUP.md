@@ -127,3 +127,16 @@ Mỗi thành viên giữ log của mình, điền PHAN_CONG.md và bảng chấm
 | Inconclusive/claim bị loại | Mở trích dẫn và chấm độc lập; không đổi verdict để demo đẹp |
 
 Đã kiểm trên một VM Ubuntu mới dựng từ image, với khóa riêng và model phục hồi từ 3 phần archive, ngay trên máy phát triển: 5 mẫu nhập đúng hash, hai demo thật thành công, tool 4/5, source host/VM khớp. Tool assets dùng cache đúng hash vì Release chưa được công bố. Đây không phải bằng chứng cài trên máy vật lý thứ hai hoặc tải Release online. Receipt: deliverables/real-demo-evidence/clean-vm-rehearsal.json. Khác biệt phần cứng/VMware/Ollama trên máy khác vẫn cần mỗi thành viên tự xác nhận.
+
+
+## Khi cập nhật source trên máy đã có VM
+
+Sau `git pull`, trước lượt demo mới, đồng bộ source vào VM bằng các lệnh dưới đây. Không làm giữa một run đang chạy vì service sẽ được khởi động lại và evidence ID thuộc session cũ.
+
+```powershell
+.\scripts\Start-Lab.ps1
+.\.venv\Scripts\python.exe scripts/sync_vm.py
+.\.venv\Scripts\python.exe scripts/verify_lab.py
+```
+
+Chỉ chạy Run-Demo khi `source_matches_vm=true`. Máy dựng mới bằng Setup-Team đã lấy source hiện tại nên không cần đồng bộ lại ngay. VM phát triển đã được dừng trước đợt sửa telemetry Linux khi kiểm CI; lần bật tiếp theo trên máy phát triển cần chạy bước đồng bộ này. Bản sửa chỉ đổi phép đo RAM trên Linux; không sửa tool hay prompt của hai demo đã lưu. Chưa chạy lại demo trên revision công bố sau đợt sửa này vì giữ yêu cầu tạm dừng runtime.

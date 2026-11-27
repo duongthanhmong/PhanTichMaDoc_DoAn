@@ -21,7 +21,7 @@ Dự án trên ổ C. Ollama dùng `qwen2.5-coder:7b` Q4_K_M, 7.615.616.512 tham
 
 ## Chạy trên máy đã chuẩn bị
 
-Mở PowerShell trong thư mục dự án:
+Mở PowerShell trong thư mục dự án. Nếu vừa cập nhật source hoặc dùng lại VM phát triển sau bản sửa CI, làm bước đồng bộ trong [TEAM_SETUP](docs/TEAM_SETUP.md#khi-cập-nhật-source-trên-máy-đã-có-vm) trước demo:
 
 ```powershell
 .\scripts\Start-Lab.ps1

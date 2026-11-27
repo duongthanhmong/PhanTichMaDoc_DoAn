@@ -78,3 +78,8 @@ Goal toàn đồ án vẫn đang thực hiện. Bản này là mốc tích hợp
 ## Bổ sung hồ sơ và công bố 27/11/2026
 
 Repo đích hiện tại: duongthanhmong/PhanTichMaDoc_DoAn. Training chưa thực hiện; đã có hồ sơ nguồn model, quy trình/split/config/script ứng viên, validator; yêu cầu fine-tune hay ML phụ trợ còn chờ thầy xác nhận. Tổng 49 software tests đạt (5 ca mới kiểm hợp đồng dữ liệu/mask, không phải training hoặc accuracy). Runtime đã được kiểm rồi dừng theo yêu cầu: Ollama 11435 tắt, không VM chạy, GPU 0 MiB; model/VM files được giữ. Xem CONG_VIEC_CON_LAI.md và PUBLISH_STATUS.md để theo dõi phần còn lại/phát hành.
+
+
+## Kiểm CI sau khi đưa source lên GitHub
+
+Lượt GitHub Actions đầu phát hiện phép đo RAM Linux không nhất quán vì lấy peak RSS và current RSS từ hai nguồn/thời điểm khác nhau. Bản sửa đọc VmRSS/VmHWM từ cùng /proc/self/status; cả 49 kiểm thử đã pass trên Ubuntu runner. Đây là kiểm phần mềm, không chạy model/VM/mẫu mã độc trên GitHub. Hai demo public đã lưu diễn ra trước bản sửa telemetry này. Runtime vẫn tắt; lần bật VM phát triển tiếp theo cần sync source theo TEAM_SETUP trước verify_lab. Không tuyên bố đã chạy lại demo toàn hệ thống trên revision hậu sửa CI.

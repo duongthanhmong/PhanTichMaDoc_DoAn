@@ -216,13 +216,13 @@
   },
   {
     "path": "docs/STATUS.md",
-    "bytes": 8780,
-    "sha256": "82119ffc12afc19dd0f816eb7c75d978eb29a2a107f63b99ad6050638c1b64c1"
+    "bytes": 9476,
+    "sha256": "e476b2821357ecd9112ea91cea6d38306ddbceaa13551e6deb093be6b1843382"
   },
   {
     "path": "docs/TEAM_SETUP.md",
-    "bytes": 8914,
-    "sha256": "a7f239842d9a16d93e2f9117b810b789e65b8b7630f7ade7d18a9d8e655b7acf"
+    "bytes": 9916,
+    "sha256": "b97dd339bd0f735674bfdf810b006de9933653a2b1eaa0b827e5f35aa6afcc05"
   },
   {
     "path": "docs/THIRD_PARTY.md",
@@ -296,8 +296,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 9664,
-    "sha256": "458e44ba2e4f97b83d42d0a7ab8cc6f5c0fe08f117075a2fa479919e7bbb6d4d"
+    "bytes": 9879,
+    "sha256": "bc604fba686ad407c6633cf129049bcb85748fa94473017f457d1e62553db8fa"
   },
   {
     "path": "requirements-dev.lock.txt",
@@ -456,8 +456,8 @@
   },
   {
     "path": "scripts/publish_coursework.py",
-    "bytes": 5427,
-    "sha256": "d103366633f154a42e7b725fa9e014cc0e9885fcd1f43898a255637f96952fa8"
+    "bytes": 5652,
+    "sha256": "f93805bfaef0e0d53fe7e8246cc5f838530da9499346476e829a5ee842a4ece1"
   },
   {
     "path": "scripts/pull_course_model.py",
