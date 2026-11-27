@@ -30,3 +30,9 @@ Qwen3 chưa được chọn làm mặc định và không được đưa vào Re
 4. Số liệu 7B hiện vẫn có inconclusive và claim sai; chưa có cơ sở tuyên bố đạt F1/verdict cuối môn.
 
 Script tải candidate `scripts/pull_model_candidate.py` là thao tác so sánh có chủ đích; quy trình Setup-Team mặc định không tải thêm 8B. Không đổi tag hoặc phân phối model mới trước khi có bằng chứng hữu ích.
+
+## Cập nhật chẩn đoán cache
+
+Trong thí nghiệm báo cáo đoạn sau đó, runtime 7B cũng tăng RAM theo từng request. Log xác nhận cache prompt lưu các lượt cũ đạt 2.277,509 MiB ở một quan sát và 2.679,6 MiB lớn nhất trong log, trần mặc định 8.192 MiB. Đã đặt cache riêng của server dự án xuống 256 MiB bằng biến được runtime hỗ trợ, xem [bằng chứng và cách áp dụng](EVIDENCE_CARDS.md#phát-hiện-tài-nguyên-trong-lúc-kiểm-thử). Vì vậy không thể quy riêng lần thiếu RAM của Qwen3 cho số tham số 8B.
+
+Lần thử mới `20261127T164056_2bc4e796` đã hoàn tất với Qwen3 8B/context4096 trên Python thật: 376,1841 s, RAM khả dụng thấp nhất đo giữa request 815.947.776 B. Báo cáo có 12 claim/9 được reviewer giữ, nhãn malicious khớp mẫu, nhưng đã xác định false acceptance/false rejection. Đây là khả năng chạy thật và một điểm kiểm chất lượng, chưa là benchmark A/B đầy đủ; 7B vẫn là mặc định, 8B vẫn candidate. [Receipt và giới hạn](../deliverables/real-demo-evidence/cards-qwen3-python-run.json).

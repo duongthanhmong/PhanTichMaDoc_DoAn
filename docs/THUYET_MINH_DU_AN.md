@@ -1,6 +1,6 @@
 # Thuyết minh đề tài, thiết kế và luồng hoạt động
 
-**Mốc đang bàn giao: buổi 4.** Bản hiện tại chứng minh SLM cục bộ điều khiển công cụ thật trong VM trên mẫu public thật, có nhật ký. Chưa hoàn tất chất lượng phân tích hoặc toàn bộ đồ án. Đọc cùng [STATUS](STATUS.md), [công việc còn lại](CONG_VIEC_CON_LAI.md), [hồ sơ huấn luyện](../training/README.md).
+**Mục tiêu hiện tại: hoàn thành toàn bộ sản phẩm đồ án.** Buổi 4 là mốc tích hợp đã có bằng chứng, không phải đích nghiệm thu. Bản hiện tại chứng minh SLM cục bộ điều khiển công cụ thật trong VM trên mẫu public thật, có nhật ký; chất lượng phân tích vẫn cần hoàn thiện và đo. Tài liệu bàn giao theo yêu cầu người dùng là Markdown kỹ thuật, không cần thông tin sinh viên. Đọc cùng [STATUS](STATUS.md), [công việc còn lại](CONG_VIEC_CON_LAI.md), [hồ sơ huấn luyện](../training/README.md).
 
 ## 1. Dự án giải quyết bài toán gì?
 

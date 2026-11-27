@@ -30,7 +30,14 @@ def write_report(directory: Path, result: dict) -> None:
     for claim in report.get("claims", []):
         lines.append(f"- **{claim['id']} / {claim['kind']}**: {claim['text']}")
         for ref in claim["evidence"]:
-            lines.append(f"  - `{ref['evidence_id']}:{ref['line']}` — `{ref['quote']}`")
+            if 'end_line' in ref:
+                lines.append(f"  - `{ref['evidence_id']}:{ref['line']}-{ref['end_line']}` (đoạn chứng cứ đầy đủ)")
+                # Indented code preserves hostile backticks/HTML as inert text.
+                lines.append('')
+                lines.extend('        ' + line for line in ref['quote'].split('\n'))
+                lines.append('')
+            else:
+                lines.append(f"  - `{ref['evidence_id']}:{ref['line']}` — `{ref['quote']}`")
     lines.extend(["", "## Giới hạn", ""])
     lines.extend("- " + text for text in report.get("limitations", []))
     lines.extend("- " + text for text in report.get("validation_notes", []))

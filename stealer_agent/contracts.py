@@ -30,7 +30,8 @@ EVIDENCE_SCHEMA = {
     "properties": {
         "evidence_id": {"type": "string", "pattern": "^ev_[a-f0-9]{16}$"},
         "line": {"type": "integer", "minimum": 1},
-        "quote": {"type": "string", "minLength": 4, "maxLength": 600},
+        "end_line": {"type": "integer", "minimum": 1},
+        "quote": {"type": "string", "minLength": 4, "maxLength": 4800},
     }, "required": ["evidence_id", "line", "quote"],
 }
 CLAIM_SCHEMA = {
@@ -84,7 +85,10 @@ _finish_action = _copy.deepcopy(ACTION_SCHEMA)
 _finish_action["properties"]["action"] = {"const": "finish"}
 _finish_action["properties"]["arguments"] = {"type": "object", "additionalProperties": False, "properties": {}}
 _finish_action["properties"]["report"] = REPORT_SCHEMA
-ACTION_SCHEMA = {"anyOf": [_tool_action, _finish_action]}
+_finalize_action = _copy.deepcopy(_finish_action)
+_finalize_action['properties']['action'] = {'const': 'finalize'}
+_finalize_action['properties']['report'] = {'type': 'null'}
+ACTION_SCHEMA = {"anyOf": [_tool_action, _finish_action, _finalize_action]}
 
 
 def validate_action(value: dict) -> dict:
@@ -96,13 +100,13 @@ def validate_action(value: dict) -> dict:
         "decompile_dotnet": {"sample", "type_name"},
         "extract_ioc": {"sample", "evidence_id"},
         "decode_python_literals": {"sample", "evidence_id"},
-        "read_evidence": {"sample", "evidence_id", "page"}, "finish": set(),
+        "read_evidence": {"sample", "evidence_id", "page"}, "finish": set(), "finalize": set(),
         "unpack_pyinstaller": {"sample"}, "decompile_python": {"sample", "entry_index"},
         "disassemble_python": {"sample", "entry_index"},
         "test_yara": {"sample", "rule", "corpus"},
         "search_evidence": {"sample", "evidence_id", "query"},
     }[action]
-    required = {"sample"} if action != "finish" else set()
+    required = {"sample"} if action not in {"finish", "finalize"} else set()
     if action in {"extract_ioc", "read_evidence", "search_evidence", "decode_python_literals"}:
         required.add("evidence_id")
     if action == "search_evidence":
@@ -123,7 +127,7 @@ def validate_action(value: dict) -> dict:
 def decision_schema(sample: str, allowed: list[str], evidence_ids: list[str], can_finish: bool,
                     unread_pages: dict | None = None, ioc_sources: list[str] | None = None,
                     python_entries: list[int] | None = None, citation_options: list[dict] | None = None,
-                    search_options: dict | None = None) -> dict:
+                    search_options: dict | None = None, card_report: bool = False) -> dict:
     """Constrain decoding to executable actions while the model chooses their order."""
     branches = []
     for name in allowed:
@@ -181,6 +185,9 @@ def decision_schema(sample: str, allowed: list[str], evidence_ids: list[str], ca
                                                "properties": properties, "required": required}
         branches.append(branch)
     if can_finish:
+        if card_report:
+            branches.append(_copy.deepcopy(_finalize_action))
+            return {"anyOf": branches}
         finish = _copy.deepcopy(_finish_action)
         finish["properties"]["report"] = _copy.deepcopy(REPORT_SCHEMA)
         finish["properties"]["report"]["properties"]["claims"]["minItems"] = 1

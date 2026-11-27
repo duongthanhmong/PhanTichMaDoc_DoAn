@@ -10,7 +10,7 @@ AI Agent ReAct dùng SLM cục bộ để phân tích tĩnh stealer .NET/Python.
 |---|---|
 | Mục tiêu, kiến trúc, cách xây dựng, luồng chạy, vì sao chọn model/mẫu | [Thuyết minh chi tiết](docs/THUYET_MINH_DU_AN.md) |
 | Thông số I/J, slide, file đề xuất gốc và chỉ tiêu chấm | [Nguồn yêu cầu giảng viên](docs/YEU_CAU_GIANG_VIEN.md) |
-| Đã train như thế nào? | [Hồ sơ training](training/README.md): hiện chưa fine-tune; có provenance, quy trình/code ứng viên và trạng thái thực |
+| Đã train như thế nào? | [Hồ sơ training](training/README.md): ranker ML đã train thật với loss/checkpoint; SLM chưa fine-tune |
 | Những việc chưa xong đến cuối môn | [Backlog có vai trò/điều kiện đóng](docs/CONG_VIEC_CON_LAI.md) |
 | Cài và chạy trên máy thành viên | [Hướng dẫn từng bước](docs/TEAM_SETUP.md) |
 | Demo, log thực và giới hạn | [Buổi 4](docs/BUOI_4.md), [STATUS](docs/STATUS.md) |
@@ -142,6 +142,7 @@ ZIP source chỉ chứa source/tài liệu. Model/archive nghiên cứu ở Rele
 
 - [Train ranker thực, loss/checkpoint và giới hạn](training/RANKER_EXPERIMENT.md).
 - [Giải mã tĩnh Python 3.11 và chuỗi hash](docs/PYTHON_STATIC_DECODING.md).
+- [Thí nghiệm báo cáo theo đoạn và giới hạn cache RAM](docs/EVIDENCE_CARDS.md).
 - [Trạng thái nghiệm thu và kết quả chưa đạt](docs/STATUS.md).
 
 Tài liệu bàn giao ở dạng Markdown kỹ thuật; không cần thông tin sinh viên để chạy sản phẩm.

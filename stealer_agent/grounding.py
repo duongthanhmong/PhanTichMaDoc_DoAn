@@ -20,8 +20,22 @@ def validate_report(raw: dict, evidence: dict, sample_sha256: str) -> dict:
             if not source or source.get("status") != "ok" or source.get("sample_sha256") != sample_sha256:
                 errors.append("unknown_failed_or_wrong_sample_evidence")
                 continue
-            line = source.get("line_map", {}).get(ref["line"], "")
-            if "[REDACTED-INJECTION]" in line or ref["quote"] not in line:
+            line_map = source.get('line_map', {})
+            if 'end_line' in ref:
+                end = ref['end_line']
+                if end < ref['line'] or end - ref['line'] >= 40:
+                    errors.append('invalid_evidence_range')
+                    continue
+                numbers = range(ref['line'], end + 1)
+                if any(n not in line_map for n in numbers):
+                    errors.append('evidence_range_has_missing_lines')
+                    continue
+                line = '\n'.join(line_map[n] for n in numbers)
+                matches = ref['quote'] == line
+            else:
+                line = line_map.get(ref['line'], '')
+                matches = len(ref['quote']) <= 600 and ref['quote'] in line
+            if "[REDACTED-INJECTION]" in line or not matches:
                 errors.append("quote_not_found_at_cited_line")
         if claim["kind"] == "ioc":
             if not claim["value"] or not any(claim["value"] in e["quote"] for e in claim["evidence"]):

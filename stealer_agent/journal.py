@@ -59,6 +59,12 @@ class Journal:
                 print(f"[STEP {details['step']}] Controller rejected an invalid action; details retained in the private journal",flush=True)
             elif event == 'run_error':
                 print('[ERROR] Run stopped; see the local report for details',flush=True)
+            elif event == 'evidence_cards_selected':
+                print(f"[REPORT] {len(details['cards'])} bounded code excerpts selected", flush=True)
+            elif event == 'card_claim_proposed':
+                print(f"[REPORT] {details['card_id']} -> {details['claim']['id']} proposed; checking evidence", flush=True)
+            elif event == 'card_claim_review':
+                print(f"[REVIEW] {details['claim_id']} supported={details['check']['supported']} (same-model heuristic)", flush=True)
             elif event == 'run_finished':
                 r=details['result']
                 print(f"[DONE] {r['status']} | successful tools={len(r['successful_tools'])} | verdict={r['analysis']['verdict']}",flush=True)

@@ -1,7 +1,8 @@
 param(
     [string]$OllamaExe = '',
     [string]$ModelDirectory = '',
-    [int]$Port = 11435
+    [int]$Port = 11435,
+    [ValidateRange(0,1024)][int]$PromptCacheMiB = 256
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -29,7 +30,10 @@ $env:OLLAMA_NOPRUNE = '1'
 $env:OLLAMA_NUM_PARALLEL = '1'
 $env:OLLAMA_MAX_LOADED_MODELS = '1'
 $env:OLLAMA_CONTEXT_LENGTH = '4096'
+# Bound the underlying llama-server's cross-request prompt cache. This is
+# separate from num_ctx/KV and otherwise grew past 2 GiB during this lab.
+$env:LLAMA_ARG_CACHE_RAM = [string]$PromptCacheMiB
 $proc = Start-Process -FilePath $OllamaExe -ArgumentList 'serve' -WorkingDirectory $projectRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $receiptDirectory 'stdout.log') -RedirectStandardError (Join-Path $receiptDirectory 'stderr.log')
-$receipt = @{ pid=$proc.Id; executable=$OllamaExe; started=$proc.StartTime.ToUniversalTime().ToString('o'); endpoint="http://127.0.0.1:$Port"; model_directory=$ModelDirectory }
+$receipt = @{ pid=$proc.Id; executable=$OllamaExe; started=$proc.StartTime.ToUniversalTime().ToString('o'); endpoint="http://127.0.0.1:$Port"; model_directory=$ModelDirectory; prompt_cache_mib=$PromptCacheMiB }
 $receipt | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $receiptDirectory 'process.json') -Encoding utf8
 $receipt | ConvertTo-Json

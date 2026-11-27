@@ -2,6 +2,20 @@
 
 **Chưa hoàn thành toàn bộ đồ án.** Mục tiêu là sản phẩm phân tích stealer .NET/Python theo toàn bộ slide/đề xuất, không còn dừng ở buổi 4. Tài liệu bàn giao là Markdown kỹ thuật; thông tin sinh viên và bìa báo cáo không là điều kiện chặn.
 
+## Cập nhật báo cáo đoạn và tài nguyên
+
+- **94 kiểm thử phần mềm đạt trên Windows** ở bản thêm khoảng dẫn chứng, báo cáo đoạn và tách provenance decoder. Không phải accuracy trên 94 malware.
+- Đã triển khai nhánh thử `evidence-cards-v1`: SLM chọn `finalize`, viết từng đoạn đã truy xuất, kiểm từng claim, tổng hợp verdict từ tập được giữ; log lưu cả câu bị loại. Khoảng citation được đối chiếu chính xác từng dòng/hash mẫu. [Thiết kế và cách chạy](EVIDENCE_CARDS.md).
+- Đã xác định cache prompt của runtime tăng đến **2.679,6 MiB** trong log trước sửa (trần 8.192 MiB). `Start-LocalModel.ps1` giới hạn riêng cache dự án ở **256 MiB**; log sau sửa xác nhận trần này, giá trị lớn nhất quan sát 252,769 MiB. Đây là số đo cache ở các dòng log, không phải peak RAM toàn hệ thống. [Receipt](../deliverables/real-demo-evidence/prompt-cache-bound.json).
+- Hai run Qwen2.5 Coder 7B hoàn tất trên Python/Gomorrah sau giới hạn cache, nhưng cả hai trả báo cáo rỗng. Giữ kết quả âm; không tính rỗng là 0% hallucination. [Bốn run gồm cả lỗi RAM](../deliverables/real-demo-evidence/cards-qwen25-runs.json).
+- **Run thật Qwen3 8B `20261127T164056_2bc4e796`** trên Python: 4 tool thành công, 17 tool calls, 37 model calls, 376,1841 s; 12 claim thô, reviewer giữ 9/loại 3; verdict malicious. RAM khả dụng nhỏ nhất giữa request 815.947.776 B; VRAM cuối run theo API 4.206.582.824 B. Đây là một nhãn khớp trên một mẫu phát triển, chưa là chất lượng toàn corpus. [Receipt](../deliverables/real-demo-evidence/cards-qwen3-python-run.json).
+- Rà soát độc lập với đầu ra reviewer ghi **5 phản ví dụ**: loại nhầm hai câu có chứng cứ, loại đúng một câu vượt quá đoạn được dẫn, chấp nhận sai hai behavior chỉ dựa trên import. [Hồ sơ đối chiếu](../eval/adjudications/python2024-qwen3-card-counterexamples.json) không có người thật/GV ký duyệt và không tự tính F1 khi chưa chấm đủ fact/claim.
+- Qwen3 vẫn là **candidate**, chưa đổi mặc định hoặc Release. Việc nó chạy được sau giới hạn cache sửa nhận định về tài nguyên trước đó; chưa chứng minh nó đạt mọi ngưỡng chất lượng.
+
+Ưu tiên tiếp: đưa vị trí tìm kiếm vào ngữ cảnh viết claim, phân biệt import với hành vi, sửa false rejection/false acceptance, rồi đo lại cả hai nền tảng. IOC/ATT&CK/YARA đầy đủ, bộ sạch, stability và injection vẫn là gate mở. Buổi 4 không phải điều kiện kết thúc sản phẩm.
+
+Cuối đợt đã dừng đúng server dự án và tắt VM nhẹ nhàng. [Receipt sau dừng](../deliverables/real-demo-evidence/runtime-stopped-after-cards.json) xác nhận cổng không còn lắng nghe, VM chạy bằng 0, VRAM quan sát 0 MiB; trọng số và đĩa VM không bị xóa. Đây là trạng thái tại thời điểm kiểm, không phải theo dõi nền.
+
 ## Đã triển khai và kiểm thực tế
 
 - Qwen2.5 Coder 7B Q4_K_M: 7.615.616.512 tham số. Model mới ở C; model 1.5B trên D được giữ nguyên.
