@@ -3,6 +3,28 @@ import os
 import sys
 
 
+def available_memory_bytes():
+    """Machine-wide available RAM at this instant, not an inferred peak."""
+    try:
+        if os.name=='nt':
+            import ctypes
+            from ctypes import wintypes
+            class Status(ctypes.Structure):
+                _fields_=[('length',wintypes.DWORD),('load',wintypes.DWORD)]+[
+                    (n,ctypes.c_ulonglong) for n in ('total_physical','available_physical','total_pagefile',
+                    'available_pagefile','total_virtual','available_virtual','extended_virtual')]
+            status=Status();status.length=ctypes.sizeof(status)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
+                return status.available_physical
+        elif sys.platform.startswith('linux'):
+            from pathlib import Path
+            for line in Path('/proc/meminfo').read_text().splitlines():
+                if line.startswith('MemAvailable:'): return int(line.split()[1])*1024
+    except (OSError,ValueError,AttributeError,IndexError):
+        pass
+    return None
+
+
 def process_memory():
     values = {"host_rss_bytes": None, "host_peak_rss_bytes": None}
     try:

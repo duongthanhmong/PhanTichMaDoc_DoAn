@@ -3,8 +3,11 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import json
 import re
+import sys
 import time
+import uuid
 from pathlib import Path
 
 from stealer_agent.contracts import validate_action, TOOLS
@@ -31,6 +34,7 @@ class ToolService:
                 "unpack_pyinstaller": {"available": Path(self.config.get("pyinstxtractor", "")).is_file(), "backend": "pyinstxtractor"},
                 "decompile_python": {"available": Path(self.config.get("pycdc", "")).is_file(), "backend": "pycdc"},
                 "disassemble_python": {"available": Path(self.config.get("pycdas", "")).is_file(), "backend": "pycdas"},
+                "decode_python_literals": {"available": importlib.util.find_spec('cryptography') is not None, "backend": "bounded-literal-decoder/1"},
                 "test_yara": {"available": importlib.util.find_spec("yara") is not None, "backend": "yara-python"},
                 "identify": {"available": importlib.util.find_spec("pefile") is not None, "backend": "pefile"},
                 "decompile_dotnet": {"available": Path(self.config["ilspycmd"]).is_file(), "backend": "ilspycmd"},
@@ -68,6 +72,20 @@ class ToolService:
                 text, backend, limits = self.python.decompile(data, arguments['entry_index'])
             elif action == "disassemble_python":
                 text, backend, limits = self.python.disassemble(data, arguments['entry_index'])
+            elif action == 'decode_python_literals':
+                record = self.store.get(arguments['evidence_id'], digest)
+                if record['tool'] not in ('disassemble_python','decompile_python') or record['status']!='ok':
+                    raise ValueError('Decoder requires successful Python source/disassembly evidence')
+                backend='bounded-literal-decoder/1'
+                folder=Path(self.config['evidence_dir'])/'decode-inputs'
+                folder.mkdir(parents=True,exist_ok=True)
+                snapshot=folder/(uuid.uuid4().hex+'.json')
+                snapshot.write_text(json.dumps(record),encoding='utf-8')
+                text=bounded_process([sys.executable,'-m','vm_tools.decode_worker',str(snapshot.resolve())],
+                    Path(self.config['evidence_dir'])/'work',timeout=35,max_bytes=1_100_000,
+                    memory_limit=True,strict_stderr=True)
+                limits=['Literal transforms only: base64, Fernet with embedded constant key, bounded zlib, UTF-8.',
+                        'No sample import/eval/exec; recovered candidate source does not prove runtime reachability.']
             elif action == "test_yara":
                 from .yara_tools import test_rule
                 text, backend, limits = test_rule(self.config, arguments['rule'], arguments['corpus'])
@@ -78,7 +96,6 @@ class ToolService:
                 text, backend, limits = self.native.analyze('diec', data, sample)
             elif action == 'floss':
                 backend = 'floss/'+self.config.get('floss_version','unknown')
-                import json
                 info = json.loads(analyzers.identify(data, sample)[0])
                 if not info['format'].startswith('PE'):
                     raise ValueError('FLOSS adapter requires a PE sample')
@@ -94,7 +111,6 @@ class ToolService:
                 text, backend, limits = analyzers.extract_ioc(record)
             elif action == "decompile_dotnet":
                 info, _, _ = analyzers.identify(data, sample)
-                import json
                 if not json.loads(info)["is_dotnet"]:
                     raise ValueError("Sample is not identified as a managed PE")
                 executable = Path(self.config["ilspycmd"]).resolve()

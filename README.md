@@ -137,3 +137,11 @@ Source/Release đã công bố theo yêu cầu nhóm; video thật chưa ghi. Kh
 `evidence/local/final-validation.json` trỏ các run trên bản mã cuối của đợt kiểm chứng. Slide dùng hai run public tổng duyệt có ID cụ thể. `milestone4-latest.json` là lô chạy trước sửa, cần đọc cùng `STATUS.md`.
 
 ZIP source chỉ chứa source/tài liệu. Model/archive nghiên cứu ở Release riêng; xem PUBLISH_STATUS. Đã dựng VM mới và chạy lại trên cùng host; chưa kiểm trên máy vật lý thứ hai. Không chạy provisioning lên VM đang giữ chứng cứ.
+
+## Bổ sung kỹ thuật sau mốc 4
+
+- [Train ranker thực, loss/checkpoint và giới hạn](training/RANKER_EXPERIMENT.md).
+- [Giải mã tĩnh Python 3.11 và chuỗi hash](docs/PYTHON_STATIC_DECODING.md).
+- [Trạng thái nghiệm thu và kết quả chưa đạt](docs/STATUS.md).
+
+Tài liệu bàn giao ở dạng Markdown kỹ thuật; không cần thông tin sinh viên để chạy sản phẩm.

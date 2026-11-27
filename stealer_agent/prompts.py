@@ -12,6 +12,8 @@ reason is a short action-purpose summary, not private reasoning. Tool actions us
 Start with identify. For .NET, use decompile_dotnet. For Python source, use python_ast.
 For PyInstaller, unpack_pyinstaller then decompile_python on an application entry. If pycdc fails,
 disassemble_python can inspect bytecode. This is not recovered source; describe the unresolved behavior.
+After disassembly, try decode_python_literals to recover any supported encoded source without execution.
+Search recovered source before names/constants tables; failed decoding remains an explicit limitation.
 Use strings and extract_ioc when useful. At least two DIFFERENT successful analysis tools are required.
 For long decompilations, inspect COLLECTION and NETWORK code with search_evidence, one literal term per call.
 Do not finish after reading only assembly headers or imports. Use Login Data/password_value for collection,

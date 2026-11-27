@@ -21,6 +21,7 @@ files += [root/'deliverables/StealerLab_Buoi4.pptx']
 files += [p for p in (root/'deliverables/real-demo-evidence').rglob('*') if p.is_file() and p.suffix in ('.json','.jsonl','.md')]
 files += [root/'README.md',root/'SECURITY.md',root/'agent_react.py',root/'pyproject.toml',root/'.gitignore',root/'.gitattributes',root/'audit/AUDIT_REPORT.md',root/'audit/review_checks.py']
 files += list(root.glob('requirements*.txt'))
+files += [p for p in (root/'training/experiments').rglob('*') if p.is_file() and p.suffix in ('.json','.md')]
 secrets=[p.read_bytes().strip() for p in (root/'config').glob('*.token') if p.stat().st_size]
 manifest=[]
 dest=root/'deliverables'/f'StealerLab_source_{stamp}.zip'

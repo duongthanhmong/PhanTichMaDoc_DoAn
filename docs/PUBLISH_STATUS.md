@@ -20,6 +20,8 @@ Model đã được phục hồi 8 member đúng hash; 5 mẫu đã được gi�
 
 Receipt Release ghi demo/CI tại mốc buổi4. Đợt phát triển tiếp đã được người dùng cho phép bật runtime, tích hợp DIE/FLOSS và chạy thêm mẫu thật; xem STATUS và native-tools-and-navigation-runs.json. Không dùng CI hoặc kiểm tải Release thay demo/đánh giá chất lượng.
 
-Bản này chỉ đạt bằng chứng tích hợp buổi 4. Chưa fine-tune; các chỉ tiêu cuối môn còn mở. Đọc STATUS, training/README và CONG_VIEC_CON_LAI.
+Commit main `441148ed1dfb9fa561259b91f9bfa20d881a48e2` đã push và kiểm 175 Git blob khớp local. [CI 79 tests đạt trên Ubuntu](https://github.com/duongthanhmong/PhanTichMaDoc_DoAn/actions/runs/46025320160). Release/tag/10 asset vẫn nguyên trạng. Các bổ sung ranker/decoder sau đó có kiểm local riêng và chỉ ghi đã publish khi có commit/CI tương ứng.
+
+Buổi 4 là mốc tích hợp đã qua; các chỉ tiêu nghiệm thu cuối môn còn mở. Đọc STATUS, training/README và CONG_VIEC_CON_LAI.
 
 Khóa cá nhân, seed/VM chứa khóa và raw logs không đưa lên Git/Release. [Receipt tắt runtime cũ](../deliverables/real-demo-evidence/runtime-stopped.json) là lịch sử đợt phát hành đầu, không đại diện trạng thái hiện tại. File model/VM giữ cục bộ. Thành viên clone repo, tải Release và dựng khóa/VM riêng theo [TEAM_SETUP](TEAM_SETUP.md); không cần khóa MalwareBazaar cho bộ archive đã phát hành.

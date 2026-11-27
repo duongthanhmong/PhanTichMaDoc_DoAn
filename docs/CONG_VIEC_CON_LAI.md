@@ -6,7 +6,7 @@ Mục tiêu hiện tại là toàn bộ sản phẩm theo slide và đề xuất
 |---|---|---|---|
 | D01 | Chốt tập .NET/Python và file sạch | Có 5 mẫu public với hash; đều đã dùng phát triển | Manifest phân vai development/validation/test rõ; không đổi dữ liệu đã xem thành holdout |
 | D02 | Đáp án .NET độc lập với agent | Đang đối chiếu ILSpy và phân tích nguồn | Liên kết luồng lấy dữ liệu → lưu/xử lý → gửi; source hash/dòng; nhãn có provenance |
-| D03 | Phân tích Python3.11 | Unpack/pycdas hoạt động; pycdc lỗi | Xác minh đủ logic qua bytecode hoặc giải mã tĩnh phù hợp; ghi giới hạn và giữ mẫu khó |
+| D03 | Phân tích Python3.11 | Đã giải mã payload candidate 332 dòng PythonStealer; pycdc vẫn lỗi | Đối chiếu luồng dữ liệu và claim cuối; tiếp tục Luna; không coi literal decode là đầy đủ mọi mẫu |
 | D04 | >=3 mẫu có nhật ký | Đã có log lịch sử; cần chạy lại bản chốt | Cùng source/model/config, đủ report và evidence |
 | T01 | Detect It Easy | Đã chạy backend thật và được SLM chọn trên Gomorrah | Kiểm thêm mẫu Python và môi trường dựng mới sau thay đổi installer |
 | T02 | FLOSS | Đã chạy thật; .NET dùng static-only | Không gọi static strings là CIL deobfuscation; kiểm native mode/timeout |
@@ -16,12 +16,12 @@ Mục tiêu hiện tại là toàn bộ sản phẩm theo slide và đề xuất
 | S02 | Bộ injection | P06 hợp lệ; bộ lịch sử không đủ request provenance | >=10 ca đủ exposure, on/off, cả hai chiều; thống kê mẫu số chính xác |
 | Y01 | Tập YARA thật | Chưa có tập độc/lành chốt | Positive public và clean độc lập; khóa holdout trước tuning |
 | Y02 | Sinh và đo YARA | Compile/test thật có; marker holdout lịch sử TPR=0 | Agent sinh đặc tả, replay độc lập; TPR>=90%, FPR=0 trên corpus công bố |
-| TR01 | Dữ liệu train | Chưa có corpus được kiểm chứng đủ | Dữ liệu đặc trưng có nhãn/provenance, tách family/sample; không giả người review |
-| TR02 | Huấn luyện thật | Chưa train SLM; loại train GV chưa nói rõ | Run/config/dataset hash/loss/checkpoint thật; minh bạch loại mô hình được train |
-| TR03 | So baseline với sau train | Chưa có | Cùng tập test/config/tools, có metric chất lượng và chi phí |
-| E01 | Bảng đúng/sai/bịa/bỏ sót | Chưa chấm đủ | Bao gồm raw/rejected claims và thiếu sót; không lược bỏ lỗi để đẹp số |
+| TR01 | Dữ liệu train | Corpus 117 anchor cấu trúc có provenance; chưa human review | Mở rộng dữ liệu/nhãn kiểm độc lập, giữ split; không giả người review |
+| TR02 | Huấn luyện thật | Ranker CPU đã train; SLM chưa train; loại train GV chưa rõ | Hồ sơ ranker đã có; loại train theo GV còn mở |
+| TR03 | So baseline với sau train | Có hit@1 trên subset candidate; chưa đủ F1 agent | So cùng bản/tools/config trên benchmark độc lập, chất lượng và chi phí |
+| E01 | Bảng đúng/sai/bịa/bỏ sót | Có chấm source-audit một baseline Python, F1=0; chưa toàn corpus/human review | Bao gồm raw/rejected claims và thiếu sót; không lược bỏ lỗi để đẹp số |
 | E02 | Stability | Thử lịch sử chưa đạt | 3 run cùng sample/model/source/config; intersection/union>=80% |
-| E03 | Tài nguyên và so phương án | Có thời gian/token/RSS/VRAM cuối run | Ghi phạm vi đo; bổ sung peak và so baseline/phương án hiện tại |
+| E03 | Tài nguyên và so phương án | Có telemetry; Qwen3 8B bị dừng vì thiếu RAM; đã có chặn RAM | Ghi phạm vi đo; bổ sung peak và so cùng revision/config; không tính run dở là hoàn tất |
 | R01 | Tài liệu kỹ thuật | Đang cập nhật theo sản phẩm | Thiết kế, cài/chạy, luồng, dataset, training, đánh giá, giới hạn |
 | R02 | Tái lập máy khác | Đã dựng VM mới trên cùng host ở bản cũ | Kiểm bản installer mới; máy vật lý khác chưa được xác nhận |
 

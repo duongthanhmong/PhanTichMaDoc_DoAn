@@ -1,8 +1,8 @@
 # Hồ sơ huấn luyện: trạng thái thực và cách tái lập
 
-**Hiện tại: CHƯA huấn luyện/fine-tune model của nhóm.** Bản buổi 4 dùng Qwen2.5 Coder 7B Instruct đã được upstream huấn luyện, chạy suy luận qua Ollama. Không có adapter, checkpoint, epoch hay loss curve của nhóm để công bố. [Trạng thái máy đọc được](status.json).
+**Hiện tại: đã train một mô hình ML phụ trợ xếp hạng chứng cứ; CHƯA fine-tune SLM.** [Thực nghiệm ranker](RANKER_EXPERIMENT.md) có corpus numeric, split theo mẫu, optimizer, loss 300 bước, checkpoint và số đo thật. Qwen vẫn dùng trọng số upstream. Không có adapter/epoch/loss SLM của nhóm. [Trạng thái máy đọc được](status.json).
 
-Ngày 27/11/2026, nhóm bổ sung yêu cầu “thầy xem Git phải thấy train như thế nào”, nhưng chưa rõ fine-tune chính SLM hay ML phụ trợ. [DECISION_LOG](DECISION_LOG.md) ghi câu hỏi cần chốt. Các file dưới đây là **quy trình và code ứng viên**, không là bằng chứng đã train.
+Ngày 27/11/2026, nhóm bổ sung yêu cầu “thầy xem Git phải thấy train như thế nào”, nhưng chưa rõ fine-tune chính SLM hay ML phụ trợ. [DECISION_LOG](DECISION_LOG.md) ghi phạm vi chưa xác nhận. Ranker được xây để xử lý lỗi truy xuất thật; không tự coi nó thay yêu cầu fine-tune SLM. Các mục QLoRA bên dưới vẫn là **quy trình và code ứng viên**.
 
 ## Giảng viên nên xem gì?
 
@@ -21,7 +21,8 @@ Ngày 27/11/2026, nhóm bổ sung yêu cầu “thầy xem Git phải thấy tra
 | Tải Qwen/GGUF, chạy Ollama | Không | Đã làm |
 | Viết prompt, schema, controller, guard | Không | Đã làm |
 | Đặt temperature/seed/context hoặc dùng Q4 | Không phải fine-tuning | Đã cấu hình suy luận; dùng weight lượng tử upstream |
-| SFT/LoRA/QLoRA hoặc train classifier | Có, nếu thực sự gọi optimizer trên dữ liệu | Chưa làm |
+| Train ranker logistic regression | Có | Đã train CPU, có loss/checkpoint; nhãn cấu trúc do trợ lý lập |
+| SFT/LoRA/QLoRA của SLM | Có nếu chạy optimizer cho adapter | Chưa làm |
 
 Không tự lấy nhật ký inference, unit-test fixtures hoặc ví dụ trong file đề xuất làm training evidence.
 
@@ -64,4 +65,4 @@ Lệnh thứ nhất chỉ validate, không train và không tải GPU. Lệnh th
 
 Commit code/config/data manifest/split policy và bản dữ liệu đặc trưng đã duyệt để chia sẻ; không commit binary mẫu/token/raw credentials. Thêm thư mục experiments/<run-id>/ gồm receipt, log loss thật, pip freeze, dataset hashes, base revision, checkpoint hash, bài so sánh baseline/adapter và phiếu chấm. Trọng số adapter/checkpoint dung lượng lớn đặt Release có hash.
 
-Hiện chưa có thư mục experiments cho một run thực; chỉ có checklist và trạng thái chưa train. Không điền số epoch/accuracy/loss giả để làm hồ sơ trông đầy đủ. Nếu chưa được GV chốt cách train, ghi yêu cầu này còn mở trong báo cáo buổi 4.
+Thư mục experiments hiện có một run ranker thật; không được diễn giải nó là run SLM. Không điền số epoch/accuracy/loss SLM giả. Phần TRAIN của rubric vẫn cần xác định loại train được chấp nhận và đánh giá độc lập; tiến độ hiện tại là toàn đồ án, không dừng ở buổi 4.

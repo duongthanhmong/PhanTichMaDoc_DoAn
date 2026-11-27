@@ -1,5 +1,7 @@
 # Model card của baseline buổi 4
 
+Đây là card lịch sử của SLM baseline, không ghi đè bằng số liệu model phụ trợ. Phần bổ sung sau mốc 4: [ranker đã train](RANKER_EXPERIMENT.md), [so sánh Qwen3 8B bị dừng vì thiếu RAM](../docs/MODEL_COMPARISON.md), cấu hình hiện tại ở config/host.example.json. Qwen7B vẫn chưa được fine-tune.
+
 | Trường | Giá trị |
 |---|---|
 | Upstream | Qwen/Qwen2.5-Coder-7B-Instruct |

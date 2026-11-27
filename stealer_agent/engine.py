@@ -17,19 +17,23 @@ from .journal import Journal, dump_json, canonical
 from .prompts import system_prompt, report_prompt
 from .reporting import write_report
 from .security import check_sample_name, guard_observation
-from .telemetry import process_memory
+from .telemetry import process_memory, available_memory_bytes
+
+
+class ResourceBudgetExceeded(RuntimeError):
+    pass
 
 
 def compact_evidence(evidence: dict, max_chars: int = 5000, code_budget: int = 1600) -> str:
     """Keep citations visible after history trimming; data remains explicitly untrusted."""
-    priority = {"identify": -1, "decompile_python": 0, "disassemble_python": 0, "decompile_dotnet": 0, "python_ast": 1, "extract_ioc": 2, "detect_it_easy": 3, "floss": 4, "strings": 4}
+    priority = {"identify": -1, "decode_python_literals": -0.5, "decompile_python": 0, "disassemble_python": 0, "decompile_dotnet": 0, "python_ast": 1, "extract_ioc": 2, "detect_it_easy": 3, "floss": 4, "strings": 4}
     aliases = {eid:'S'+str(i+1) for i,eid in enumerate(evidence)}
     records = sorted(evidence.items(), key=lambda pair: priority.get(pair[1]["tool"], 5))
     parts, used = [], 0
     for eid, record in records:
         selected = []
         # Share the context budget across tools; never truncate a quoted line.
-        is_code = record['tool'] in {'decompile_dotnet','decompile_python','disassemble_python','python_ast'}
+        is_code = record['tool'] in {'decompile_dotnet','decompile_python','disassemble_python','python_ast','decode_python_literals'}
         budget = min(code_budget if is_code else 1600, max_chars - used)
         recent = record.get('latest_lines', [])
         focus = record.get('focus_lines', [])
@@ -54,6 +58,7 @@ def compact_evidence(evidence: dict, max_chars: int = 5000, code_budget: int = 1
             if sum(len(json.dumps(r, ensure_ascii=False)) for r in selected) + size > budget:
                 break
             selected.append(row)
+        selected.sort(key=lambda row:row['line'])
         item = {"evidence_id": eid, "tool": record["tool"], "status": record["status"],
                 "lines": selected, "visible_lines": len(selected), "total_lines": record.get("total_lines")}
         encoded = json.dumps(item, ensure_ascii=False)
@@ -84,12 +89,13 @@ class Agent:
         journal.append("run_started", sample=sample, config={k: v for k, v in self.config.items() if "token" not in k})
         project = Path(__file__).resolve().parents[1]
         source = {p.relative_to(project).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-                  for folder in ('stealer_agent', 'vm_tools') for p in sorted((project / folder).glob('*.py'))}
+                  for folder in ('stealer_agent', 'vm_tools') for p in sorted([*(project / folder).glob('*.py'),*(project / folder).glob('code_ranker.json')])}
         journal.append('source_version', files=source, manifest_sha256=hashlib.sha256(canonical(source)).hexdigest())
         status, digest, evidence, successful, seen_calls = "incomplete", None, {}, set(), set()
         metrics = {"model_calls": 0, "tool_calls": 0, "tool_errors": 0, "validation_errors": 0,
                    "guard_hits": 0, "prompt_tokens": 0, "completion_tokens": 0,
                    "api_cost_usd": 0, "model_vram_bytes_after_run": None, "host_rss_bytes": None}
+        metrics['minimum_observed_host_available_memory_bytes']=None
         metadata = {"tag": self.config["model"], "details": {}}
         report = {"verdict": "inconclusive", "verdict_claim_ids": [], "claims": [],
                   "limitations": [], "rejected_claims": [], "requires_semantic_review": True}
@@ -115,15 +121,27 @@ class Agent:
             messages = [{"role": "system", "content": system_prompt(available)},
                         {"role": "user", "content": f"Analyze sample ID {sample}. Start with identify. Only this sample ID is authorized."}]
             for step in range(1, self.config.get("max_steps", 12) + 1):
+                free=available_memory_bytes()
+                if free is not None:
+                    previous=metrics['minimum_observed_host_available_memory_bytes']
+                    metrics['minimum_observed_host_available_memory_bytes']=min(previous,free) if previous is not None else free
+                    journal.append('host_memory_observed',step=step,available_bytes=free,scope='between requests; not whole-run peak')
+                    if free<self.config.get('minimum_free_ram_mb',256)*1024*1024:
+                        raise ResourceBudgetExceeded('Host available RAM below configured floor; inference stopped to avoid thrashing')
                 eligible = [t for t in available if t not in failed_tools and (t not in successful or t in {"extract_ioc", "read_evidence", "search_evidence"})]
                 if detected_dotnet:
-                    eligible = [t for t in eligible if t not in {"python_ast", "unpack_pyinstaller", "decompile_python", "disassemble_python"}]
+                    eligible = [t for t in eligible if t not in {"python_ast", "unpack_pyinstaller", "decompile_python", "disassemble_python", "decode_python_literals"}]
                 if not detected_pyinstaller:
                     eligible = [t for t in eligible if t not in {"unpack_pyinstaller", "decompile_python", "disassemble_python"}]
+                else:
+                    eligible=[t for t in eligible if t!='floss']
                 if not python_entries:
                     eligible = [t for t in eligible if t not in {"decompile_python", "disassemble_python"}]
                 if 'decompile_python' not in failed_tools:
                     eligible = [t for t in eligible if t != 'disassemble_python']
+                python_sources=[eid for eid,r in evidence.items() if r['status']=='ok' and r['tool'] in ('decompile_python','disassemble_python')]
+                if not python_sources:
+                    eligible=[t for t in eligible if t!='decode_python_literals']
                 if not sample.lower().endswith('.py'):
                     eligible = [t for t in eligible if t != 'python_ast']
                 if sample.lower().endswith(".py"):
@@ -139,7 +157,7 @@ class Agent:
                             eligible = mandatory_available
                 can_finish = len(successful) >= self.config.get("min_distinct_tools", 2) and required_tools <= successful
                 long_code = {eid for eid, record in evidence.items() if record['status']=='ok'
-                             and record['tool'] in {'decompile_dotnet','decompile_python','disassemble_python'}
+                             and record['tool'] in {'decompile_dotnet','decompile_python','disassemble_python','decode_python_literals'}
                              and record.get('total_lines',0)>100}
                 if long_code and len(code_searches) < self.config.get('min_code_searches', 0):
                     can_finish = False
@@ -147,19 +165,27 @@ class Agent:
                 unread = {eid: [page for page in range(record.get("page_count", 1))
                                 if page not in record.get("seen_pages", set())]
                           for eid, record in evidence.items() if record["status"] == "ok"}
+                if long_code:
+                    unread={eid:pages for eid,pages in unread.items() if eid in long_code}
+                    decoded_unread={eid:pages for eid,pages in unread.items() if evidence[eid]['tool']=='decode_python_literals'}
+                    if decoded_unread: unread=decoded_unread
                 ioc_sources = [eid for eid in successful_eids if evidence[eid]["tool"] in
-                               {"strings", "floss", "decompile_dotnet", "python_ast", "decompile_python", "disassemble_python"} and eid not in ioc_sources_done]
+                               {"strings", "floss", "decompile_dotnet", "python_ast", "decompile_python", "disassemble_python", "decode_python_literals"} and eid not in ioc_sources_done]
                 if not any(unread.values()):
                     eligible = [t for t in eligible if t != "read_evidence"]
                 if not ioc_sources:
                     eligible = [t for t in eligible if t != "extract_ioc"]
                 queries = ['Login Data', 'password_value', 'cookie', 'token', 'UploadFile', 'urlbot',
                            'webhook', 'SmtpClient', 'NetworkCredential', 'requests', 'send',
-                           'CryptUnprotectData', 'CopyFromScreen', 'Local State', 'base64']
+                           'CryptUnprotectData', 'CopyFromScreen', 'Local State', 'base64', 'sendmail', 'smtp', 'execute(', 'decrypt_password']
                 search_options = {eid: [q for q in queries if (eid, q) not in searched]
                                   for eid, record in evidence.items() if record['status'] == 'ok'
                                   and record.get('total_lines', 0) > 100 and record['tool'] in
-                                  {'decompile_dotnet', 'decompile_python', 'disassemble_python', 'python_ast', 'strings', 'floss'}}
+                                  {'decompile_dotnet', 'decompile_python', 'disassemble_python', 'python_ast', 'decode_python_literals', 'strings', 'floss'}}
+                code_options={eid:qs for eid,qs in search_options.items() if eid in long_code}
+                if code_options: search_options=code_options
+                decoded_options={eid:qs for eid,qs in search_options.items() if evidence[eid]['tool']=='decode_python_literals'}
+                if decoded_options: search_options=decoded_options
                 if not any(search_options.values()):
                     eligible = [t for t in eligible if t != 'search_evidence']
                 search_debt = max(0,self.config.get('min_code_searches',0)-len(code_searches)) if long_code else 0
@@ -196,16 +222,20 @@ class Agent:
                               "citation_id":line['citation_id']}
                              for item in map(json.loads, evidence_text.splitlines())
                              if item['status'] == 'ok' for line in item['lines']
-                             if 4 <= len(line['text']) <= 600 and '[REDACTED-INJECTION]' not in line['text']][:120]
+                             if 4 <= len(line['text'].strip()) <= 600 and '[REDACTED-INJECTION]' not in line['text']][:160]
                 journal.append('model_request', step=step,
                                messages_sha256=hashlib.sha256(canonical(request_messages)).hexdigest(),
                                evidence=request_evidence,
                                guard_enabled=self.config.get('guard_enabled', True),
                                scope='Exact bounded evidence in the next model request; completion requires a matching model_response step')
-                action, call_metrics = self.llm.chat(request_messages, schema=decision_schema(
+                action_schema=decision_schema(
                     sample, eligible, successful_eids, can_finish, unread_pages=unread,
                     ioc_sources=ioc_sources, python_entries=python_entries, citation_options=citations,
-                    search_options=search_options))
+                    search_options=search_options)
+                for branch in action_schema['anyOf']:
+                    if branch['properties']['action'].get('const')=='decode_python_literals':
+                        branch['properties']['arguments']['properties']['evidence_id']={'enum':python_sources}
+                action, call_metrics = self.llm.chat(request_messages, schema=action_schema)
                 model_replies.append(action)
                 metrics["model_calls"] += 1
                 for key in ("prompt_tokens", "completion_tokens"):
@@ -230,8 +260,11 @@ class Agent:
                             raise ValueError("Report needs at least one observed fact with a citation")
                         checked = validate_report(action["report"], evidence, digest)
                         if detected_pyinstaller and 'decompile_python' not in successful:
-                            checked['limitations'].append('pycdc source recovery failed; pycdas bytecode inspection only, payload behavior remains unresolved')
-                            checked['verdict'] = 'inconclusive'
+                            if 'decode_python_literals' in successful:
+                                checked['limitations'].append('pycdc failed; candidate payload source recovered by literal transforms. Full original-module decompilation/reachability is not established.')
+                            else:
+                                checked['limitations'].append('pycdc source recovery failed; pycdas bytecode inspection only, payload behavior remains unresolved')
+                                checked['verdict'] = 'inconclusive'
                         if self.config.get('semantic_review'):
                             from .reviewer import review_report
                             checked, review_metrics = review_report(checked, self.llm, journal, evidence=evidence)
@@ -279,6 +312,12 @@ class Agent:
                             required_tools.add('disassemble_python')
                             journal.append('python_fallback_required', failed='decompile_python', fallback='disassemble_python',
                                            full_source_recovery=False)
+                        if name=='decode_python_literals':
+                            required_tools.discard(name)
+                    if name=='disassemble_python' and observation.get('status')=='ok' and 'decode_python_literals' in available:
+                        # Attempt the bounded decoder before spending the remaining budget on name tables.
+                        if 'decode_python_literals' not in failed_tools:
+                            required_tools.add('decode_python_literals')
                     if self.config.get('guard_enabled', True):
                         clean, hits = guard_observation(observation)
                     else:
@@ -307,7 +346,14 @@ class Agent:
                     if name == 'search_evidence':
                         # Keep inspected code before boilerplate when later tools run.
                         record['focus_lines'] = list(dict.fromkeys(record.get('focus_lines', []) + record['latest_lines']))
-                        record.setdefault('focus_groups', []).append(record['latest_lines'])
+                        groups=clean.get('search_groups')
+                        if groups:
+                            for group in groups:
+                                anchor=group['anchor_line']
+                                # Keep each query's actual hit when compacting; restore source order for display.
+                                record.setdefault('focus_groups', []).append(sorted(group['lines'],key=lambda n:(abs(n-anchor),n)))
+                        else:
+                            record.setdefault('focus_groups', []).append(record['latest_lines'])
                     record.setdefault("seen_pages", set()).add(clean.get("page", 0))
                     if name == "identify" and '"is_dotnet": true' in "\n".join(r["text"] for r in clean["lines"]):
                         required_tools.add("decompile_dotnet")
@@ -332,6 +378,12 @@ class Agent:
         except Exception as exc:
             journal.append("run_error", error=f"{type(exc).__name__}: {exc}")
             report["limitations"].append(f"{type(exc).__name__}: {exc}")
+            if isinstance(exc,ResourceBudgetExceeded) and hasattr(self.llm,'unload'):
+                try:
+                    self.llm.unload()
+                    journal.append('model_unloaded',reason='low_host_memory')
+                except Exception as unload_error:
+                    journal.append('model_unload_failed',error=type(unload_error).__name__)
         metrics["elapsed_s"] = round(time.perf_counter() - started, 4)
         metrics.update(process_memory())
         try:
@@ -346,6 +398,7 @@ class Agent:
                                  "required_branch_tools": required_tools <= successful,
                                  "model_minimum_met": model_meets_minimum(metadata),
                                  "python_source_decompiled": ('decompile_python' in successful) if detected_pyinstaller else None,
+                                 "python_candidate_source_decoded": ('decode_python_literals' in successful) if detected_pyinstaller else None,
                                  "teacher_dataset_verified": False, "coursework_accepted": False},
                   "run_directory": str(journal.directory.resolve())}
         journal.append("run_finished", result=result)

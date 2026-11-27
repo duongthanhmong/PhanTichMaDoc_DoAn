@@ -1,5 +1,7 @@
 # Cài và demo thật trên máy của từng thành viên
 
+Các cập nhật sau mốc 4 vẫn dùng Qwen7B và Release cũ. Có thêm ranker đã train (checkpoint JSON nhỏ nằm trong source), decoder Python literal và kiểm RAM khả dụng giữa các request. Không chạy đồng thời hai lab cùng IP. Qwen3 8B chỉ là phép thử đã dừng vì thiếu RAM trên máy 12GB; thành viên không cần tải nó để chạy mặc định. Xem [MODEL_COMPARISON](MODEL_COMPARISON.md), [PYTHON_STATIC_DECODING](PYTHON_STATIC_DECODING.md), [hồ sơ train](../training/RANKER_EXPERIMENT.md).
+
 Mục tiêu: chạy lại hai mẫu public .NET/PyInstaller bằng Qwen2.5 Coder 7B và công cụ thật trong VM. Không dùng mock, không dùng fixture làm demo chính. Mẫu public thay thế I/J vì nhóm xác nhận GV không cấp mẫu; nguồn và hash trong DATASET.md và config/public-samples.json.
 
 ## 1. Chuẩn bị

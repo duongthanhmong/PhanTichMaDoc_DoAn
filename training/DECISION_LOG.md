@@ -7,7 +7,9 @@
 | 27/11/2026 | Nhóm trả lời “Thầy chưa nói rõ” fine-tune SLM hay ML phụ trợ | Chưa chọn một cách train để tuyên bố đáp ứng GV |
 | 27/11/2026 | Chuẩn bị QLoRA làm phương án nếu yêu cầu fine-tune SLM | Code/config ứng viên; chưa có GPU run hoặc adapter |
 
-TV3 cần hỏi và ghi lại nội dung xác nhận:
+| 27/11/2026 | Train logistic ranker trên 117 anchor từ công cụ thật, lưu loss/config/checkpoint | ML phụ trợ phục vụ truy xuất; không tự thay yêu cầu SLM fine-tuning |
+
+Các điểm GV chưa xác định (không chặn phát triển phần mềm):
 
 1. Fine-tune SLM là bắt buộc, hay baseline pretrained + mô hình ML phụ trợ được chấp nhận?
 2. Giảng viên đánh giá phần train qua dữ liệu/split/log/checkpoint/so sánh nào?

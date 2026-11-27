@@ -65,13 +65,18 @@ class OllamaClient:
 
     def chat(self, messages: list[dict], schema: dict = ACTION_SCHEMA) -> tuple[dict, dict]:
         start = time.perf_counter()
-        data = self.http.request("/api/chat", {
+        payload = {
             "model": self.model, "messages": messages, "stream": False, "format": schema,
             "keep_alive": "2m",
             "options": {"temperature": 0, "seed": self.config.get("seed", 42),
                         "num_ctx": self.config.get("num_ctx", 4096),
                         "num_predict": self.config.get("num_predict", 900)},
-        })
+        }
+        if 'think' in self.config:
+            if type(self.config['think']) is not bool:
+                raise ValueError('This client supports an explicit boolean think setting only')
+            payload['think']=self.config['think']
+        data = self.http.request("/api/chat", payload)
         content = data.get("message", {}).get("content", "")
         metrics = {"latency_s": round(time.perf_counter() - start, 4),
                    "prompt_tokens": data.get("prompt_eval_count"), "completion_tokens": data.get("eval_count"),
@@ -92,6 +97,9 @@ class OllamaClient:
             return next((m.get("size_vram") for m in models if m.get("name") == self.model), None)
         except TransportError:
             return None
+
+    def unload(self):
+        return self.http.request('/api/generate',{'model':self.model,'keep_alive':0})
 
 
 class ToolClient:

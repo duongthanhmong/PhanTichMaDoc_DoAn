@@ -174,6 +174,6 @@ Server Ollama và VM được bật theo từng đợt kiểm chứng rồi dừ
 
 ## 11. Train và việc còn lại
 
-Hiện chưa có gradient update, checkpoint LoRA, loss curve hoặc đánh giá sau fine-tuning của nhóm. Cần xác nhận với thầy “train” là fine-tune SLM hay mô hình ML phụ trợ. Không đổi tên inference log thành training log.
+Đã train mô hình logistic regression phụ trợ xếp hạng điểm chứng cứ: 117 anchor từ output công cụ thật, 70 train/42 validation/5 test; có 300 bước optimizer, loss và checkpoint JSON. [Thực nghiệm và giới hạn](../training/RANKER_EXPERIMENT.md). Đây không phải fine-tune SLM: chưa có adapter/gradient update/loss Qwen của nhóm. Loại train GV yêu cầu vẫn chưa rõ; không đổi tên inference log thành training log hoặc tự gán xác nhận của GV.
 
 Hồ sơ chuẩn bị nằm trong training/: nguồn model, trạng thái thực nghiệm, định dạng dữ liệu, cấu hình QLoRA dự kiến, validator và script ứng viên chưa chạy GPU. [Backlog](CONG_VIEC_CON_LAI.md) chỉ rõ module, điều kiện đóng việc và tiêu chí cuối môn. Tài liệu sản phẩm là Markdown kỹ thuật; không chờ tên/MSSV. Chỉ đánh dấu hoàn thành toàn đồ án sau khi có bằng chứng tương ứng.

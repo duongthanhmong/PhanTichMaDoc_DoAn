@@ -51,7 +51,7 @@ config["isolation_attestation"].update(host_only_network=True, no_default_gatewa
 payload = VM / "payload.tar"
 with tarfile.open(payload, "w") as tar:
     for folder in ("stealer_agent", "vm_tools"):
-        for path in (ROOT / folder).glob("*.py"):
+        for path in [*(ROOT / folder).glob("*.py"), *(ROOT / folder).glob("code_ranker.json")]:
             tar.add(path, arcname=str(path.relative_to(ROOT)).replace("\\", "/"))
     for item in asset_lock["assets"]:
         if item["path"].startswith("wheels/"):

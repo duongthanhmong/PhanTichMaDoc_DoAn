@@ -4,7 +4,7 @@ from __future__ import annotations
 from jsonschema import Draft202012Validator
 
 PROTOCOL = "stealer-lab/1"
-ANALYSIS_TOOLS = ("identify", "detect_it_easy", "floss", "decompile_dotnet", "strings", "python_ast", "extract_ioc", "unpack_pyinstaller", "decompile_python", "disassemble_python")
+ANALYSIS_TOOLS = ("identify", "detect_it_easy", "floss", "decompile_dotnet", "strings", "python_ast", "extract_ioc", "unpack_pyinstaller", "decompile_python", "disassemble_python", "decode_python_literals")
 TOOLS = (*ANALYSIS_TOOLS, "read_evidence", "search_evidence", "test_yara")
 ATTACK = {
     "T1555.003": "Credentials from Web Browsers",
@@ -16,6 +16,7 @@ ATTACK = {
     "T1113": "Screen Capture",
     "T1082": "System Information Discovery",
     "T1560": "Archive Collected Data",
+    "T1560.002": "Archive via Library",
     "T1567": "Exfiltration Over Web Service",
     "T1567.004": "Exfiltration Over Webhook",
     "T1041": "Exfiltration Over C2 Channel",
@@ -40,14 +41,14 @@ CLAIM_SCHEMA = {
         "text": {"type": "string", "minLength": 4, "maxLength": 500},
         "value": {"type": "string", "maxLength": 500},
         "technique_id": {"type": "string", "enum": ["", *ATTACK]},
-        "evidence": {"type": "array", "items": EVIDENCE_SCHEMA, "minItems": 1, "maxItems": 3},
+        "evidence": {"type": "array", "items": EVIDENCE_SCHEMA, "minItems": 1, "maxItems": 6},
     }, "required": ["id", "kind", "text", "value", "technique_id", "evidence"],
 }
 REPORT_SCHEMA = {
     "type": "object", "additionalProperties": False,
     "properties": {
         "verdict": {"enum": ["inconclusive", "benign", "malicious", "suspicious"]},
-        "verdict_claim_ids": {"type": "array", "items": {"type": "string"}, "maxItems": 10},
+        "verdict_claim_ids": {"type": "array", "items": {"type": "string", "pattern":"^C[1-9][0-9]{0,2}$"}, "maxItems": 10},
         "claims": {"type": "array", "items": CLAIM_SCHEMA, "maxItems": 25},
         "limitations": {"type": "array", "items": {"type": "string", "maxLength": 300}, "maxItems": 10},
     }, "required": ["verdict", "verdict_claim_ids", "claims", "limitations"],
@@ -94,6 +95,7 @@ def validate_action(value: dict) -> dict:
         "identify": {"sample"}, "strings": {"sample"}, "python_ast": {"sample"},
         "decompile_dotnet": {"sample", "type_name"},
         "extract_ioc": {"sample", "evidence_id"},
+        "decode_python_literals": {"sample", "evidence_id"},
         "read_evidence": {"sample", "evidence_id", "page"}, "finish": set(),
         "unpack_pyinstaller": {"sample"}, "decompile_python": {"sample", "entry_index"},
         "disassemble_python": {"sample", "entry_index"},
@@ -101,7 +103,7 @@ def validate_action(value: dict) -> dict:
         "search_evidence": {"sample", "evidence_id", "query"},
     }[action]
     required = {"sample"} if action != "finish" else set()
-    if action in {"extract_ioc", "read_evidence", "search_evidence"}:
+    if action in {"extract_ioc", "read_evidence", "search_evidence", "decode_python_literals"}:
         required.add("evidence_id")
     if action == "search_evidence":
         required.add("query")
@@ -153,7 +155,7 @@ def decision_schema(sample: str, allowed: list[str], evidence_ids: list[str], ca
                 continue
         else:
             evidence_ids_for_tool = evidence_ids
-        if name in {"extract_ioc", "read_evidence", "search_evidence"} and not evidence_ids:
+        if name in {"extract_ioc", "read_evidence", "search_evidence", "decode_python_literals"} and not evidence_ids:
             continue
         properties = {"sample": {"const": sample}}
         required = ["sample"]
@@ -162,7 +164,7 @@ def decision_schema(sample: str, allowed: list[str], evidence_ids: list[str], ca
                 continue
             properties["entry_index"] = {"enum": python_entries}
             required.append("entry_index")
-        if name in {"extract_ioc", "read_evidence", "search_evidence"}:
+        if name in {"extract_ioc", "read_evidence", "search_evidence", "decode_python_literals"}:
             properties["evidence_id"] = {"enum": evidence_ids_for_tool}
             required.append("evidence_id")
         if name == "search_evidence":
@@ -182,6 +184,7 @@ def decision_schema(sample: str, allowed: list[str], evidence_ids: list[str], ca
         finish = _copy.deepcopy(_finish_action)
         finish["properties"]["report"] = _copy.deepcopy(REPORT_SCHEMA)
         finish["properties"]["report"]["properties"]["claims"]["minItems"] = 1
+        finish["properties"]["report"]["properties"]["claims"]["maxItems"] = 8
         typed_claims=[]
         for kind in ('observation','behavior','ioc','attack'):
             branch = _copy.deepcopy(CLAIM_SCHEMA)
@@ -204,6 +207,7 @@ def decision_schema(sample: str, allowed: list[str], evidence_ids: list[str], ca
 
 
 TOOL_DESCRIPTIONS = {
+    "decode_python_literals": "Decode embedded Python candidates from prior Python evidence with bounded literal-only base64/Fernet/zlib transforms; never executes code. Args: sample,evidence_id (Python evidence only).",
     "detect_it_easy": "Detect It Easy CLI: signature-based format/compiler/packer hints. Fixed local database, no updates or sample execution. Args: sample.",
     "floss": "FLOSS strings with category/address evidence. For managed .NET only static strings; native PE can use stack/tight/decoded emulation. Not executed behavior. Args: sample.",
     "disassemble_python": "pycdas fallback after pycdc failure: inspect opcodes/constants of entry_index. NOT complete decompilation; state the limitation.",

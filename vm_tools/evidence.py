@@ -7,6 +7,7 @@ import uuid
 from pathlib import Path
 
 from stealer_agent.journal import canonical, dump_json, utc_now
+from .code_search import load_model, select_contexts
 
 
 class EvidenceStore:
@@ -63,23 +64,12 @@ class EvidenceStore:
 
     def search(self, eid: str, digest: str, query: str) -> dict:
         record = self.get(eid, digest)
-        hits = [i for i, row in enumerate(record['lines']) if query.casefold() in row['text'].casefold()]
-        # Prefer a few complete contexts over many disconnected call names.
-        anchors = []
-        for hit in hits:
-            if not anchors or hit > anchors[-1] + 28:
-                anchors.append(hit)
-            if len(anchors) == 4:
-                break
-        indices = sorted({j for i in anchors for j in range(max(0, i-8), min(len(record['lines']), i+21))})
-        selected, size = [], 0
-        for index in indices:
-            row = record['lines'][index]
-            if size + len(row['text']) > 6000:
-                break
-            selected.append(row)
-            size += len(row['text'])
+        code = record['tool'] in {'decompile_dotnet','decompile_python','disassemble_python','python_ast','decode_python_literals'}
+        model = load_model() if code else None
+        selected, groups, hit_count = select_contexts(record, query, model, max_contexts=2)
         result = {k: v for k, v in record.items() if k != 'lines'}
-        result.update(lines=selected, search_query=query, hit_count=len(hits),
-                      total_lines=len(record['lines']), search_truncated=len(anchors)<len(hits) or len(selected)<len(indices))
+        result.update(lines=selected, search_query=query, hit_count=hit_count,
+                      search_groups=groups, retrieval_model_sha256=model['sha256'] if model else None,
+                      retrieval_scope='learned structural relevance only; not proof of behavior or verdict' if model else 'literal occurrence order',
+                      total_lines=len(record['lines']), search_truncated=hit_count>len(groups))
         return result

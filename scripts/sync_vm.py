@@ -13,6 +13,7 @@ DEST = 'labadmin@192.168.56.101'
 
 def sync():
     paths = [p for name in ('stealer_agent', 'vm_tools') for p in (ROOT / name).glob('*.py')]
+    paths.extend((ROOT/'vm_tools').glob('code_ranker.json'))
     bundle = ROOT / 'private/lab-vm/source-update.tar'
     manifest = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
     with tarfile.open(bundle, 'w') as archive:

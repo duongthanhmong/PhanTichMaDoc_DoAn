@@ -22,6 +22,7 @@ files.extend(ROOT/'config'/n for n in ('public-samples.json','setup-assets.lock.
 files.extend(ROOT/n for n in ('README.md','.gitignore','.gitattributes','SECURITY.md','agent_react.py',
                              'pyproject.toml','audit/AUDIT_REPORT.md','audit/review_checks.py'))
 files.extend(ROOT.glob('requirements*.txt'))
+files.extend(p for p in (ROOT/'training/experiments').rglob('*') if p.is_file() and p.suffix in ('.json','.md'))
 files.extend(p for p in (ROOT/'deliverables/real-demo-evidence').rglob('*') if p.is_file() and p.suffix in ('.json','.md'))
 files.append(ROOT/'deliverables/StealerLab_Buoi4.pptx')
 tokens=[p.read_bytes().strip() for p in (ROOT/'config').glob('*.token') if p.stat().st_size]
