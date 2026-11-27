@@ -1,0 +1,14 @@
+{
+  "stage": "buoi4_pretrained_inference_baseline",
+  "training_requirement": "lecturer_meaning_not_yet_clarified",
+  "team_weight_updates": false,
+  "completed_training_runs": 0,
+  "human_approved_training_records": 0,
+  "adapter_checkpoint": null,
+  "loss_curve": null,
+  "training_gpu_tested": false,
+  "dataset_validator_tests_are_training_evidence": false,
+  "candidate_training_code": "train_lora.py",
+  "candidate_config": "configs/qlora.example.json",
+  "next_gate": "Clarify lecturer requirement, construct reviewed data and run actual training"
+}

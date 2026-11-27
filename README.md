@@ -1,1 +1,136 @@
-# PhanTichMaDoc_DoAn
+# StealerLab — Đồ án Phân tích mã độc
+
+AI Agent ReAct dùng SLM cục bộ để phân tích tĩnh stealer .NET/Python. Mốc đầu tiên: **buổi 4, SLM thật gọi ít nhất hai công cụ thật trong VM và có nhật ký**.
+
+**Đây là bản tiến độ buổi 4, chưa hoàn thành toàn đồ án.** Repo chính: [duongthanhmong/PhanTichMaDoc_DoAn](https://github.com/duongthanhmong/PhanTichMaDoc_DoAn). Source nằm ngay ở root; model và mẫu public mã hóa ở Release có khóa hash.
+
+## Giảng viên và thành viên nhóm bắt đầu tại đây
+
+| Cần xem | Tài liệu |
+|---|---|
+| Mục tiêu, kiến trúc, cách xây dựng, luồng chạy, vì sao chọn model/mẫu | [Thuyết minh chi tiết](docs/THUYET_MINH_DU_AN.md) |
+| Thông số I/J, slide, file đề xuất gốc và chỉ tiêu chấm | [Nguồn yêu cầu giảng viên](docs/YEU_CAU_GIANG_VIEN.md) |
+| Đã train như thế nào? | [Hồ sơ training](training/README.md): hiện chưa fine-tune; có provenance, quy trình/code ứng viên và trạng thái thực |
+| Những việc chưa xong đến cuối môn | [Backlog có vai trò/điều kiện đóng](docs/CONG_VIEC_CON_LAI.md) |
+| Cài và chạy trên máy thành viên | [Hướng dẫn từng bước](docs/TEAM_SETUP.md) |
+| Demo, log thực và giới hạn | [Buổi 4](docs/BUOI_4.md), [STATUS](docs/STATUS.md) |
+
+Prompt/schema/guard hoặc tải model không phải huấn luyện trọng số. Yêu cầu train chưa được GV làm rõ là fine-tune SLM hay ML phụ trợ; hồ sơ không có epoch/loss/checkpoint giả.
+
+Dự án trên ổ C. Ollama dùng `qwen2.5-coder:7b` Q4_K_M, 7.615.616.512 tham số, kho model `private/ollama-models` trên C. Model cũ `qwen2.5:1.5b` ở D được giữ nguyên. Runtime Ollama hiện có ở M. Metadata và digest từng lần chạy nằm trong `runs/*/report.private.json`.
+
+## Chạy trên máy đã chuẩn bị
+
+Mở PowerShell trong thư mục dự án:
+
+```powershell
+.\scripts\Start-Lab.ps1
+.\scripts\Run-Demo.ps1 -Sample public_gomorrah.bin
+.\scripts\Run-Demo.ps1 -Sample public_python2024.bin
+```
+
+Chạy một mẫu có sẵn **bên trong VM**:
+
+```powershell
+.\scripts\Run-Demo.ps1 -Sample public_agenttesla.bin
+```
+
+Demo chính dùng **mẫu public thật + SLM thật + công cụ thật trong VM**. `Run-Demo.ps1` chỉ nhận tên mẫu trong manifest public, kiểm SHA256 và yêu cầu model ít nhất 7B; không có chế độ mock. Đây là phân tích tĩnh mã độc thật, không thực thi mã độc.
+
+CLI không nhận đường dẫn file host. Mỗi lần chạy tạo thư mục mới trong `runs/`. `completed_with_rejected_claims` nghĩa là vòng công cụ hoàn tất nhưng có nhận định bị loại. Hai lượt chạy lại ngày 27/11/2026 đều còn verdict `inconclusive`; không được trình bày thành kết luận độc/lành đã đúng.
+
+| Demo public đã chạy lại | Công cụ thành công | Thời gian toàn vòng | Kết quả |
+|---|---:|---:|---|
+| Gomorrah .NET | 4 | 100,4 giây | ILSpy hoạt động; nhận định SLM chưa đủ bằng chứng |
+| PythonStealer 2024 | 5 | 90,9 giây | pycdc lỗi; pycdas đọc bytecode; chưa phục hồi source đầy đủ |
+
+Bằng chứng đã kiểm hash chain: `deliverables/real-demo-evidence/receipt.json`. Đây là bản trích trường an toàn để chia sẻ; nhật ký gốc đầy đủ vẫn ở máy chạy. Mỗi thành viên chạy lại để có log của mình.
+
+## Thành viên nhóm cài từ đầu
+
+Bắt đầu tại [TEAM_SETUP.md](docs/TEAM_SETUP.md): clone source, tải đúng model/mẫu từ Release, dựng VM với khóa riêng, nhập mẫu bên trong VM và chạy cả hai demo.
+
+Mô hình khoảng 4,68 GB được chia thành 3 asset Release, cùng 5 mẫu public mã hóa và 2 manifest. `config/release-assets.lock.json` khóa SHA256 từng asset. Cài tool từ nguồn chính thức theo `config/setup-assets.lock.json`. Khóa cá nhân, VM chứa khóa và log thô không thuộc gói công khai. Release chỉ dùng được sau khi người duy trì đã upload; xem [trạng thái phát hành](docs/PUBLISH_STATUS.md).
+
+```powershell
+.\scripts\Stop-Lab.ps1
+```
+
+Lệnh dừng chỉ xử lý Ollama có PID/path/start-time khớp receipt dự án và yêu cầu VM riêng tắt nhẹ nhàng. Không xóa model hay VM.
+
+## Kiến trúc
+
+```mermaid
+flowchart LR
+  CLI[Host: agent_react.py] --> SLM[127.0.0.1:11435\nQwen2.5 Coder 7B]
+  SLM -->|JSON action| CLI
+  CLI -->|tên tool + sample ID| VM[VM host-only\n192.168.56.101:8765]
+  VM --> Tools[pefile / ILSpy\npyinstxtractor / pycdc\nstrings / AST / IOC / YARA]
+  Tools -->|JSON đặc trưng + dòng chứng cứ| CLI
+  CLI --> Log[Nhật ký / Báo cáo / Đánh giá]
+```
+
+Linux VM Ubuntu 24.04, 2 GB RAM, 2 vCPU, host-only, không default gateway, không chia sẻ folder/clipboard. Lựa chọn này tiết kiệm RAM trên máy 12 GB và dùng ILSpy CLI để đọc .NET PE. Phân tích động Windows không nằm trong phạm vi đề xuất gốc.
+
+## Công cụ và phạm vi thật
+
+| Công cụ | Backend | Phạm vi |
+|---|---|---|
+| identify | pefile + nhận dạng header | PE/CLR, hash, size, dấu hiệu PyInstaller |
+| decompile_dotnet | ILSpy 11.2.0.10050 | Dịch ngược .NET tĩnh |
+| unpack_pyinstaller | pyinstxtractor pinned + adapter giới hạn | Tách entry scripts, không chạy bytecode |
+| decompile_python | pycdc pinned | Báo lỗi rõ nếu bytecode không được hỗ trợ đầy đủ |
+| disassemble_python | pycdas pinned | Đọc opcode/constants khi pycdc lỗi; không coi là phục hồi source đầy đủ |
+| strings | ASCII + UTF-16 | Chuỗi tĩnh; chưa thay thế FLOSS giải chuỗi |
+| python_ast | ast.parse | Đặc trưng cú pháp, không import mẫu |
+| extract_ioc | regex | IOC ứng viên từ bằng chứng, không xác nhận exfiltration |
+| read/search_evidence | kho bằng chứng VM | Đọc/tìm dòng; không tính thêm công cụ phân tích |
+| test_yara | yara-python 4.5.4 | Biên dịch luật thật, kiểm trên manifest cố định |
+
+Agent chọn tool; controller giới hạn lựa chọn, kiểm tên mẫu, hash, backend và chặn kết luận trước khi đủ công cụ. Model chọn citation ID; controller mở rộng thành `evidence_id/line/quote`. Kiểm chuỗi không đồng nghĩa kiểm ngữ nghĩa.
+
+## Kết quả một lượt chạy
+
+- `events.jsonl`: model response, action, observation, lỗi, hash chain.
+- `model-replies.json`: phản hồi SLM thật.
+- `report.private.json`, `report.model-raw.json`: báo cáo đầy đủ tại máy.
+- `report.redacted.json`, `report.md`: bản che token theo các mẫu regex đã hỗ trợ.
+
+Các tệp raw, mẫu, API key, VM và model bị loại khỏi Git. Luôn rà soát bản chia sẻ trước khi nộp vì regex không nhận biết mọi dạng bí mật.
+
+## Kiểm thử và đánh giá
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe eval/score.py eval/adjudications.example.json --output evidence/local/evaluation-pending.json
+.\.venv\Scripts\python.exe -m stealer_agent.yara_agent runs/<run-id>
+```
+
+Ví dụ đánh giá trống cho ra `null`, không tạo điểm giả. Bộ YARA mặc định là marker fixture lành tính, **không đo TPR trên malware**. Xem `eval/README.md` để chấm đúng/sai/bịa/bỏ sót và ổn định 3 lần.
+
+## Tài liệu để trình bày
+
+- `docs/PROJECT_GOAL.md`: truy vết toàn bộ yêu cầu và cập nhật của người dùng.
+- `docs/reference/`: 12 ảnh và đề xuất gốc, giữ nguyên.
+- `docs/DATASET.md`: nguồn mẫu công khai và tiêu chí chọn.
+- `docs/BUOI_4.md`: kịch bản demo và câu hỏi vấn đáp.
+- `docs/STATUS.md`: bằng chứng thực tế, giới hạn, việc còn lại.
+- `deliverables/StealerLab_Buoi4.pptx`: slide tiến độ 8 trang, có ghi chú nguồn.
+- `docs/BAO_CAO_TIEN_DO.md`: báo cáo tiến độ để nhóm chỉnh tên và rà soát.
+- `docs/PHIEU_DANH_GIA.md`, `eval/review-worksheet.json`: phiếu claim thô, chưa tự gán nhãn đúng/sai.
+- `docs/PHAN_CONG.md`: phân công đề xuất và kịch bản video, chờ nhóm điền tên.
+- `docs/KIEN_TRUC.md`: thiết kế, lý do chọn VM, những điểm khác đề xuất gốc.
+- `docs/REUSE_DECISIONS.md`, `audit/AUDIT_REPORT.md`: lý do tận dụng/tự xây so với repo ban đầu.
+
+Source/Release được chuẩn bị để công bố theo yêu cầu nhóm; video thật chưa ghi. Không coi unit test hoặc fixture là nghiệm thu cuối. Các chỉ số chất lượng phải tính từ nhận định đối chiếu đáp án độc lập trên bộ public đã chốt.
+
+## Kiểm tra lại môi trường và log
+
+```powershell
+.\.venv\Scripts\python.exe scripts/verify_lab.py
+.\.venv\Scripts\python.exe eval/audit_injection_exposure.py
+```
+
+`evidence/local/final-validation.json` trỏ các run trên bản mã cuối của đợt kiểm chứng. Slide dùng hai run public tổng duyệt có ID cụ thể. `milestone4-latest.json` là lô chạy trước sửa, cần đọc cùng `STATUS.md`.
+
+ZIP source chỉ chứa source/tài liệu. Model/archive nghiên cứu ở Release riêng; xem PUBLISH_STATUS. Đã dựng VM mới và chạy lại trên cùng host; chưa kiểm trên máy vật lý thứ hai. Không chạy provisioning lên VM đang giữ chứng cứ.

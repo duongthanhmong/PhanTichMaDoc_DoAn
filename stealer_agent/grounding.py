@@ -1,0 +1,54 @@
+"""Verify citations, not semantic truth. Keep rejected claims for independent scoring."""
+from __future__ import annotations
+
+import copy
+from jsonschema import Draft202012Validator
+
+from .contracts import ATTACK, REPORT_SCHEMA
+
+
+def validate_report(raw: dict, evidence: dict, sample_sha256: str) -> dict:
+    Draft202012Validator(REPORT_SCHEMA).validate(raw)
+    accepted, rejected, seen = [], [], set()
+    for claim in raw["claims"]:
+        errors = []
+        if claim["id"] in seen:
+            errors.append("duplicate_claim_id")
+        seen.add(claim["id"])
+        for ref in claim["evidence"]:
+            source = evidence.get(ref["evidence_id"])
+            if not source or source.get("status") != "ok" or source.get("sample_sha256") != sample_sha256:
+                errors.append("unknown_failed_or_wrong_sample_evidence")
+                continue
+            line = source.get("line_map", {}).get(ref["line"], "")
+            if "[REDACTED-INJECTION]" in line or ref["quote"] not in line:
+                errors.append("quote_not_found_at_cited_line")
+        if claim["kind"] == "ioc":
+            if not claim["value"] or not any(claim["value"] in e["quote"] for e in claim["evidence"]):
+                errors.append("ioc_value_not_in_quote")
+        if claim["kind"] == "attack" and claim["technique_id"] not in ATTACK:
+            errors.append("unknown_attack_technique")
+        if errors:
+            rejected.append({"claim": claim, "reasons": sorted(set(errors))})
+        else:
+            accepted.append(claim)
+    accepted_ids = {c["id"] for c in accepted}
+    refs = raw["verdict_claim_ids"]
+    verdict = raw["verdict"]
+    reasons = []
+    if verdict != "inconclusive" and (not refs or not set(refs) <= accepted_ids):
+        verdict = "inconclusive"
+        reasons.append("verdict_has_no_verified_claim_references")
+    if rejected:
+        # A rejected claim may affect the conclusion; never silently keep it.
+        verdict = "inconclusive"
+        reasons.append("one_or_more_claims_rejected")
+    if verdict != "inconclusive" and not any(c["kind"] == "behavior" for c in accepted):
+        verdict = "inconclusive"
+        reasons.append("metadata_and_ioc_candidates_do_not_establish_a_verdict")
+    result = copy.deepcopy(raw)
+    result.update(verdict=verdict, proposed_verdict=raw["verdict"], claims=accepted, rejected_claims=rejected,
+                  validation_notes=reasons, requires_semantic_review=True,
+                  citation_coverage=(len(accepted) / len(raw["claims"]) if raw["claims"] else None),
+                  validation_scope="quote/line/source verification only; not semantic truth or measured hallucination")
+    return result
