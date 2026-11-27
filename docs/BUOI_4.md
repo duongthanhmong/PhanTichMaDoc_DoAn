@@ -52,7 +52,7 @@ Nếu chạy không thành công, trình bày lỗi thật và log đã có. Kh�
 
 ## Checklist buổi 4
 
-- [ ] Nhóm điền tên/MSSV và người phụ trách demo trong `PHAN_CONG.md`.
+- Tên/MSSV không là điều kiện kỹ thuật; `PHAN_CONG.md` mô tả các module để thành viên tiếp nhận.
 - [ ] Mỗi thành viên giải thích được tối thiểu một tool và một nhánh lỗi.
 - [ ] Log real-model có model digest, ≥2 tool thành công, sample SHA256 và VM isolation.
 - [ ] Thử lệnh Start-Lab/Run-Demo trước khi lên lớp.

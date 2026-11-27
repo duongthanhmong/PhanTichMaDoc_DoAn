@@ -7,6 +7,8 @@ Mã điều phối và adapter của dự án được viết riêng sau khi aud
 | Ollama | Runtime quan sát 0.40.17 | https://github.com/ollama/ollama |
 | Qwen2.5 Coder 7B Instruct | Q4_K_M, digest trong từng run | https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct |
 | ILSpy CLI | 11.2.0.10050 | https://github.com/icsharpcode/ILSpy |
+| Detect It Easy CLI/database/Qt libraries | 4.0.0; hashes trong analysis-tools.lock.json | https://github.com/horsicq/DIE-engine/releases/tag/4.0.0 |
+| FLOSS | 3.2.0; workspace viv disabled | https://github.com/mandiant/flare-floss/releases/tag/v3.2.0 |
 | pefile | 2024.8.26 | https://github.com/erocarrera/pefile |
 | pyinstxtractor | 815d31cf26bc71e62f851b2e549452e7b7c9dd98 | https://github.com/extremecoders-re/pyinstxtractor |
 | pycdc / pycdas | b4289760970dbc399684f1e155ec6d1ea1cc787e | https://github.com/zrax/pycdc |

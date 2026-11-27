@@ -64,15 +64,22 @@ class EvidenceStore:
     def search(self, eid: str, digest: str, query: str) -> dict:
         record = self.get(eid, digest)
         hits = [i for i, row in enumerate(record['lines']) if query.casefold() in row['text'].casefold()]
-        indices = sorted({j for i in hits[:8] for j in range(max(0, i-2), min(len(record['lines']), i+4))})
+        # Prefer a few complete contexts over many disconnected call names.
+        anchors = []
+        for hit in hits:
+            if not anchors or hit > anchors[-1] + 28:
+                anchors.append(hit)
+            if len(anchors) == 4:
+                break
+        indices = sorted({j for i in anchors for j in range(max(0, i-8), min(len(record['lines']), i+21))})
         selected, size = [], 0
         for index in indices:
             row = record['lines'][index]
-            if size + len(row['text']) > 3500:
+            if size + len(row['text']) > 6000:
                 break
             selected.append(row)
             size += len(row['text'])
         result = {k: v for k, v in record.items() if k != 'lines'}
         result.update(lines=selected, search_query=query, hit_count=len(hits),
-                      total_lines=len(record['lines']), search_truncated=len(hits)>8 or len(selected)<len(indices))
+                      total_lines=len(record['lines']), search_truncated=len(anchors)<len(hits) or len(selected)<len(indices))
         return result

@@ -15,7 +15,7 @@ for folder in ('stealer_agent','vm_tools','tests','scripts','eval','training','.
               and p.suffix in ('.py','.ps1','.mjs','.md','.json','.txt','.yml','.yaml')]
 files += [p for p in (root/'docs').rglob('*') if p.is_file() and p.suffix.lower() in ('.md','.jpg','.png','.txt','.json')]
 files += list((root/'config').glob('*.example.json'))
-files += [root/'config'/name for name in ('public-samples.json','setup-assets.lock.json','release-assets.lock.json')]
+files += [root/'config'/name for name in ('public-samples.json','setup-assets.lock.json','release-assets.lock.json','analysis-tools.lock.json')]
 files += [p for p in (root/'fixtures/safe').rglob('*') if p.is_file() and p.suffix in ('.py','.cs','.md')]
 files += [root/'deliverables/StealerLab_Buoi4.pptx']
 files += [p for p in (root/'deliverables/real-demo-evidence').rglob('*') if p.is_file() and p.suffix in ('.json','.jsonl','.md')]

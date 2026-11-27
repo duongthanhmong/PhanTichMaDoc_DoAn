@@ -23,6 +23,9 @@ def sync():
     subprocess.run(['scp', *SSH, str(bundle), str(receipt), DEST + ':/home/labadmin/'], check=True)
     command = ('sudo systemctl stop stealer-lab.service && '
                'sudo tar -xf /home/labadmin/source-update.tar -C /opt/stealer-lab && '
+               'sudo chown -R root:root /opt/stealer-lab/stealer_agent /opt/stealer-lab/vm_tools && '
+               'sudo find /opt/stealer-lab/stealer_agent /opt/stealer-lab/vm_tools -type d -exec chmod 0755 {} + && '
+               'sudo find /opt/stealer-lab/stealer_agent /opt/stealer-lab/vm_tools -type f -exec chmod 0644 {} + && '
                'sudo cp /home/labadmin/source-manifest.json /opt/stealer-lab/source-manifest.json && '
                'sudo systemctl start stealer-lab.service')
     subprocess.run(['ssh', *SSH, DEST, command], check=True)

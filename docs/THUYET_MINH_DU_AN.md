@@ -139,10 +139,10 @@ ReAct là cách tổ chức tương tác suy luận/hành động/quan sát, kh�
 | Hạng mục | File đề xuất | Đã triển khai |
 |---|---|---|
 | VM | Windows FLARE-VM, RAM 4–6 GB | Ubuntu 24.04, RAM 2 GB; phạm vi tĩnh |
-| Nhận dạng | DIE | pefile/header; DIE còn backlog |
-| Chuỗi | FLOSS, cả chuỗi giải mã | ASCII/UTF16; FLOSS còn backlog |
+| Nhận dạng | DIE | pefile/header và DIE 4.0.0 thật trong VM |
+| Chuỗi | FLOSS, cả chuỗi giải mã | FLOSS 3.2.0; .NET static-only, native có emulation; strings riêng hỗ trợ UTF-8 |
 | Python fallback | dis dự kiến | pycdas thật khi pycdc lỗi |
-| Ngân sách | 15 bước, context 8192 | max_steps 12, num_ctx 4096, num_predict 900 |
+| Ngân sách | 15 bước, context 8192 | max_steps 16, num_ctx 8192, num_predict 2200; context code/tìm kiếm có giới hạn |
 | Timeout | 120s/tool dự kiến | VM tool 90 s; HTTP/model 180 s theo config |
 | Model | qwen2.5 hoặc coder7b | Chỉ coder7b đã chạy baseline; đối chứng chưa hoàn tất |
 | Nhật ký | logs/ dạng ví dụ | runs/<run-id>/events.jsonl + reports và version hash |
@@ -170,10 +170,10 @@ events.jsonl ghi response/action/observation, backend thật, lỗi và hash cha
 
 Hai lượt tổng duyệt lab gốc: .NET 4 tool/100,4s; Python 5 tool/90,9s. VM mới dựng lại: .NET 4 tool/92,6s; Python 5 tool/90,2s. Hai nhánh đều inconclusive, không có claim hành vi được xác nhận trong các lượt này. [Receipt chính](../deliverables/real-demo-evidence/receipt.json), [receipt VM mới](../deliverables/real-demo-evidence/clean-vm-rehearsal.json).
 
-Sau yêu cầu trả tài nguyên, server Ollama và VM đã dừng. Dừng giải phóng bộ nhớ runtime; weight và disk VM vẫn ở ổ C để chạy lại. Không tự xóa file model/VM.
+Server Ollama và VM được bật theo từng đợt kiểm chứng rồi dừng để trả RAM/VRAM. Người dùng đã cho phép chạy lại khi cần. Weight và disk VM vẫn ở ổ C; không tự xóa model/VM. Receipt tắt ở lần trước chỉ là lịch sử, không chứng minh runtime hiện tại đang tắt.
 
 ## 11. Train và việc còn lại
 
 Hiện chưa có gradient update, checkpoint LoRA, loss curve hoặc đánh giá sau fine-tuning của nhóm. Cần xác nhận với thầy “train” là fine-tune SLM hay mô hình ML phụ trợ. Không đổi tên inference log thành training log.
 
-Hồ sơ chuẩn bị nằm trong training/: nguồn model, trạng thái thực nghiệm, định dạng dữ liệu, cấu hình QLoRA dự kiến, validator và script ứng viên chưa chạy GPU. [Backlog](CONG_VIEC_CON_LAI.md) chỉ rõ người phụ trách theo vai trò, điều kiện đóng việc và tiêu chí cuối môn. Chỉ đánh dấu hoàn thành toàn đồ án sau khi có bằng chứng tương ứng.
+Hồ sơ chuẩn bị nằm trong training/: nguồn model, trạng thái thực nghiệm, định dạng dữ liệu, cấu hình QLoRA dự kiến, validator và script ứng viên chưa chạy GPU. [Backlog](CONG_VIEC_CON_LAI.md) chỉ rõ module, điều kiện đóng việc và tiêu chí cuối môn. Tài liệu sản phẩm là Markdown kỹ thuật; không chờ tên/MSSV. Chỉ đánh dấu hoàn thành toàn đồ án sau khi có bằng chứng tương ứng.

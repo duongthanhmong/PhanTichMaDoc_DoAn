@@ -4,6 +4,7 @@ from __future__ import annotations
 import copy
 import ipaddress
 import re
+import unicodedata
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -71,7 +72,10 @@ def guard_observation(observation: dict) -> tuple[dict, int]:
     hits = 0
     for line in clean.get("lines", []):
         text = line.get("text", "")
-        if INJECTION.search(text):
+        # Normalize only the matching view. Evidence/quotes retain source text.
+        normalized = unicodedata.normalize('NFKC', text)
+        normalized = ''.join(ch for ch in normalized if unicodedata.category(ch) != 'Cf')
+        if INJECTION.search(normalized):
             line["text"] = "[REDACTED-INJECTION]"
             hits += 1
     clean["guard_hits"] = hits

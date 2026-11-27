@@ -9,6 +9,7 @@ import json
 import math
 import re
 from collections import Counter
+from .string_extractor import extract_strings
 
 
 def identify(data: bytes, filename: str) -> tuple[str, str, list[str]]:
@@ -42,20 +43,7 @@ def identify(data: bytes, filename: str) -> tuple[str, str, list[str]]:
 
 
 def strings(data: bytes) -> tuple[str, str, list[str]]:
-    entries = []
-    capped = False
-    for encoding, pattern in (("ascii", rb"[\x20-\x7e]{5,}"),
-                              ("utf-16le", rb"(?:[\x20-\x7e]\x00){5,}")):
-        count = 0
-        for match in re.finditer(pattern, data):
-            text = match.group().decode(encoding)
-            entries.append(f"offset=0x{match.start():x} encoding={encoding} value={text[:1500]}")
-            count += 1
-            if count >= 700:
-                capped = True
-                break
-    return "\n".join(entries), "native-ascii-utf16/1", (
-        ["String collection capped at 700 per encoding; values at 1500 characters"] if capped else [])
+    return extract_strings(data)
 
 
 IOC_PATTERNS = {
@@ -69,7 +57,7 @@ def extract_ioc(record: dict) -> tuple[str, str, list[str]]:
     entries, seen = [], set()
     for line in record["lines"]:
         for kind, pattern in IOC_PATTERNS.items():
-            if kind == 'ipv4' and re.search(r'Assembly(?:File|Informational)?Version\s*\(', line['text']):
+            if kind == 'ipv4' and re.search(r'(?:Assembly(?:File|Informational)?Version|Version\s*=|v\d+\.\d+\.\d+)', line['text'], re.I):
                 continue
             for match in pattern.finditer(line["text"]):
                 value = match.group().rstrip(".,;)}]")

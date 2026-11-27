@@ -13,6 +13,8 @@ from . import analyzers
 from .evidence import EvidenceStore
 from .runner import bounded_process
 from .python_tools import PythonTools
+from .string_extractor import BACKEND as STRINGS_BACKEND
+from .native_tools import NativeTools
 
 
 class ToolService:
@@ -21,15 +23,18 @@ class ToolService:
         self.root = Path(config["sample_dir"])
         self.store = EvidenceStore(Path(config["evidence_dir"]), config.get("page_chars", 3500))
         self.python = PythonTools(config)
+        self.native = NativeTools(config)
 
     def capabilities(self) -> dict:
-        return {"unpack_pyinstaller": {"available": Path(self.config.get("pyinstxtractor", "")).is_file(), "backend": "pyinstxtractor"},
+        return {"detect_it_easy": {"available": self.native.available('diec'), "backend": "diec"},
+                "floss": {"available": self.native.available('floss'), "backend": "floss"},
+                "unpack_pyinstaller": {"available": Path(self.config.get("pyinstxtractor", "")).is_file(), "backend": "pyinstxtractor"},
                 "decompile_python": {"available": Path(self.config.get("pycdc", "")).is_file(), "backend": "pycdc"},
                 "disassemble_python": {"available": Path(self.config.get("pycdas", "")).is_file(), "backend": "pycdas"},
                 "test_yara": {"available": importlib.util.find_spec("yara") is not None, "backend": "yara-python"},
                 "identify": {"available": importlib.util.find_spec("pefile") is not None, "backend": "pefile"},
                 "decompile_dotnet": {"available": Path(self.config["ilspycmd"]).is_file(), "backend": "ilspycmd"},
-                "strings": {"available": True, "backend": "native-ascii-utf16/1"},
+                "strings": {"available": True, "backend": STRINGS_BACKEND},
                 "python_ast": {"available": True, "backend": "python-ast/1"},
                 "extract_ioc": {"available": True, "backend": "ioc-regex/1"},
                 "read_evidence": {"available": True, "backend": "feature-store"},
@@ -68,6 +73,16 @@ class ToolService:
                 text, backend, limits = test_rule(self.config, arguments['rule'], arguments['corpus'])
             elif action == "strings":
                 text, backend, limits = analyzers.strings(data)
+            elif action == 'detect_it_easy':
+                backend = 'diec/'+self.config.get('diec_version','unknown')
+                text, backend, limits = self.native.analyze('diec', data, sample)
+            elif action == 'floss':
+                backend = 'floss/'+self.config.get('floss_version','unknown')
+                import json
+                info = json.loads(analyzers.identify(data, sample)[0])
+                if not info['format'].startswith('PE'):
+                    raise ValueError('FLOSS adapter requires a PE sample')
+                text, backend, limits = self.native.analyze('floss', data, sample, is_dotnet=info['is_dotnet'])
             elif action == "python_ast":
                 if path.suffix.lower() != ".py":
                     raise ValueError("python_ast supports source .py only; bytecode must be decompiled in a later adapter")

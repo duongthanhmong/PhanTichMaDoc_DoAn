@@ -2,7 +2,7 @@
 
 **Đề tài:** Xây dựng AI Agent phân tích mã độc đánh cắp thông tin (Stealer) .NET/Python theo mô hình ReAct sử dụng SLM cục bộ.
 
-**Phạm vi báo cáo:** bản tích hợp để trình bày buổi 4. Chưa phải bản nghiệm thu cuối môn. Chưa có tên nhóm/MSSV để điền bìa chính thức.
+**Phạm vi tài liệu lịch sử:** bản tích hợp buổi 4. Mục tiêu hiện tại đã chuyển sang hoàn thiện toàn sản phẩm; xem STATUS.md và PROJECT_GOAL.md. Không cần tên/MSSV hay bìa báo cáo để xây dựng sản phẩm.
 
 ## 1. Bài toán và mục tiêu
 
@@ -68,6 +68,6 @@ Grounding cần câu trích thực sự hỗ trợ claim, không chỉ trùng k�
 
 ## 8. Công việc tới mốc sau
 
-Ưu tiên chốt nhánh Python public và ground truth: phục hồi đủ logic hoặc ghi phạm vi bytecode một cách kiểm chứng được; chưa dùng khả năng unpack làm bằng chứng đã hiểu hành vi. Sau đó cải thiện chọn chứng cứ/độ bao phủ của báo cáo, chấm các nhận định và đo lại ba lần. DIE/FLOSS trong đề xuất chưa tích hợp. YARA cần bộ positive/negative phù hợp, tách development/holdout mới. Bộ guard cần mở rộng từ fixture lành sang ca yêu cầu agent đổi malware thành benign.
+Ưu tiên chốt nhánh Python public và ground truth: phục hồi đủ logic hoặc ghi phạm vi bytecode một cách kiểm chứng được; chưa dùng khả năng unpack làm bằng chứng đã hiểu hành vi. Sau đó cải thiện chọn chứng cứ/độ bao phủ của báo cáo, chấm các nhận định và đo lại ba lần. Tại mốc lịch sử này chưa tích hợp DIE/FLOSS; đợt sau đã có backend thật, xem STATUS. YARA cần bộ positive/negative phù hợp, tách development/holdout mới. Bộ guard cần mở rộng từ fixture lành sang ca yêu cầu agent đổi malware thành benign.
 
-Nhóm điền tên/MSSV, xác nhận phân công và tự thực hành demo/vấn đáp. Slide tiến độ, tài liệu và mã nguồn có sẵn trên C. Video thật chưa ghi. Không tự push hoặc công bố mẫu/key.
+Thông tin sinh viên không là điều kiện kỹ thuật của sản phẩm. Nhóm có thể tự thực hành demo/vấn đáp từ các module đã có. Slide tiến độ, tài liệu và mã nguồn có sẵn trên C. Video thật chưa ghi. Không tự push hoặc công bố mẫu/key.

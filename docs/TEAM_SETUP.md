@@ -34,7 +34,7 @@ Các thư mục scripts/, stealer_agent/, vm_tools/, docs/, training/ nằm ngay
 .\scripts\Setup-Team.ps1 -Stage Download
 ```
 
-Script tạo .venv, tải **55 asset cài tool/VM đã khóa hash từ upstream**, tải **10 asset Release** gồm 3 phần model, 5 archive mã độc mã hóa và 2 manifest; ghép model vào private/ollama-models. Mỗi file được kiểm SHA256. Lệnh có thể chạy lại, file đã đúng được tái sử dụng. File hash sai làm dừng, không tự bỏ qua.
+Script tạo .venv, tải **55 asset cài tool/VM và 3 asset DIE/FLOSS đã khóa hash từ upstream**, tải **10 asset Release** gồm 3 phần model, 5 archive mã độc mã hóa và 2 manifest; ghép model vào private/ollama-models. Mỗi file được kiểm SHA256. Lệnh có thể chạy lại, file đã đúng được tái sử dụng. File hash sai làm dừng, không tự bỏ qua.
 
 Nếu Release chưa xuất bản, tải sẽ báo 404. Đây là trạng thái phát hành, không phải lỗi model. Kiểm đúng repo/tag và trạng thái phát hành của Release `buoi4-real-demo-20261127`.
 
@@ -110,7 +110,7 @@ Lần tổng duyệt 27/11/2026: Gomorrah 4 tool/100,4 giây; Python 5 tool/90,9
 .\scripts\Stop-Lab.ps1
 ```
 
-Mỗi thành viên giữ log của mình, điền PHAN_CONG.md và bảng chấm độc lập. Chỉ chia sẻ bản trích đã rà soát. Không commit config/*.token, private/, runs/ hoặc mẫu plaintext.
+Mỗi thành viên giữ log của mình và bảng chấm độc lập. PHAN_CONG.md mô tả trách nhiệm module; thông tin cá nhân không là điều kiện chạy sản phẩm. Chỉ chia sẻ bản trích đã rà soát. Không commit config/*.token, private/, runs/ hoặc mẫu plaintext.
 
 ## Xử lý lỗi
 
@@ -139,4 +139,16 @@ Sau `git pull`, trước lượt demo mới, đồng bộ source vào VM bằng 
 .\.venv\Scripts\python.exe scripts/verify_lab.py
 ```
 
-Chỉ chạy Run-Demo khi `source_matches_vm=true`. Máy dựng mới bằng Setup-Team đã lấy source hiện tại nên không cần đồng bộ lại ngay. VM phát triển đã được dừng trước đợt sửa telemetry Linux khi kiểm CI; lần bật tiếp theo trên máy phát triển cần chạy bước đồng bộ này. Bản sửa chỉ đổi phép đo RAM trên Linux; không sửa tool hay prompt của hai demo đã lưu. Chưa chạy lại demo trên revision công bố sau đợt sửa này vì giữ yêu cầu tạm dừng runtime.
+Chỉ chạy Run-Demo khi `source_matches_vm=true`. Các demo cũ gắn với source hash ở thời điểm chạy, không tự đại diện bản hiện tại.
+
+Nếu VM được dựng trước khi tích hợp DIE/FLOSS, chạy thêm trước sync (VM phải đang bật, không có lượt phân tích đang chạy):
+
+```powershell
+.\.venv\Scripts\python.exe scripts/fetch_analysis_tools.py
+.\.venv\Scripts\python.exe scripts/install_analysis_tools.py
+.\.venv\Scripts\python.exe scripts/sync_vm.py
+.\.venv\Scripts\python.exe scripts/verify_native_tools.py
+.\.venv\Scripts\python.exe scripts/verify_lab.py
+```
+
+Cài đặt này cập nhật version directory của tool, không xóa snapshot/mẫu. Không chạy lại Finish để gắn nhãn sạch cho VM đã nhập mẫu. Chi tiết và các giới hạn: NATIVE_TOOLS_AND_EXPOSURE.md.

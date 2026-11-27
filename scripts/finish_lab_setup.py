@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import time
 from sync_vm import SSH, DEST, sync
+from install_analysis_tools import main as install_analysis_tools
 
 ROOT=Path(__file__).resolve().parents[1]
 VMRUN=Path(r'C:\Program Files (x86)\VMware\VMware Workstation\vmrun.exe')
@@ -28,6 +29,7 @@ def main():
     subprocess.run(['scp',*SSH,'-r',str(ROOT/'private/lab-assets/extensions'),DEST+':/home/labadmin/'],check=True)
     subprocess.run(['scp',*SSH,str(ROOT/'scripts/install_extensions_vm.py'),str(ROOT/'scripts/activate_vm.py'),DEST+':/home/labadmin/'],check=True)
     print(remote('sudo python3 /home/labadmin/install_extensions_vm.py'),flush=True)
+    install_analysis_tools()
     # Powered-off snapshot avoids lengthy live RAM snapshots on low-memory hosts.
     print('Tools installed. Shutting down this VM for a clean disk snapshot...',flush=True)
     subprocess.run(['ssh',*SSH,DEST,'sudo poweroff'],timeout=30,check=False)

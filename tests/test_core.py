@@ -202,3 +202,29 @@ def test_two_tools_and_explicit_inconclusive_finish(tmp_path):
     assert len(tools.calls) == 2 and result["acceptance"]["two_distinct_tools"]
     assert not result["acceptance"]["model_minimum_met"]
     assert not result["acceptance"]["coursework_accepted"]
+
+
+def test_journal_records_the_exact_evidence_sent_to_model(tmp_path):
+    from stealer_agent.journal import canonical
+    class RecordingLLM(FakeLLM):
+        def __init__(self, replies):
+            super().__init__(replies)
+            self.requests=[]
+        def chat(self, messages, schema=None):
+            self.requests.append(messages)
+            return super().chat(messages, schema)
+    llm=RecordingLLM([action('identify', {'sample':'safe.txt'}), action('strings', {'sample':'safe.txt'})])
+    result=Agent({'model':'TEST_NOT_REAL_SLM','output_dir':str(tmp_path),'max_steps':2}, llm, FakeTools()).run('safe.txt')
+    events=[json.loads(line) for line in (Path(result['run_directory'])/'events.jsonl').read_text().splitlines()]
+    requests=[event for event in events if event['event']=='model_request']
+    assert len(requests)==len(llm.requests)==2
+    for request,messages in zip(requests,llm.requests):
+        assert request['messages_sha256']==hashlib.sha256(canonical(messages)).hexdigest()
+        content=next(message['content'].split('\n',1)[1] for message in messages
+                     if message['content'].startswith('UNTRUSTED_EVIDENCE'))
+        expected_lines = [(row['citation_id'], row['text']) for item in request['evidence'] for row in item['lines']]
+        actual_lines = [tuple(line.split(' | ',1)) for line in content.splitlines()
+                        if line.startswith('S') and ' | ' in line]
+        assert expected_lines == actual_lines
+        for item in request['evidence']:
+            assert f"EVIDENCE {item['evidence_id']} tool={item['tool']} status={item['status']}" in content

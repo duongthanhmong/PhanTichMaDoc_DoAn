@@ -46,7 +46,7 @@ Tập train và holdout là hai manifest cố định. Mẫu holdout không đư
 | VM | Windows/FLARE-VM | Ubuntu tĩnh để vừa RAM 12 GB; chưa có phân tích động Windows |
 | Model | SLM 7B hướng 6 | Qwen2.5 Coder 7B, Q4_K_M trên C; model 1.5B D giữ nguyên |
 | Mẫu | I .NET 5.632 B, J ~8 MB | Người dùng xác nhận tự tìm public; nguồn/hash riêng, không ép kích thước |
-| Chuỗi/định dạng | Có DIE/FLOSS trong đề xuất | Hiện pefile + ASCII/UTF16; chưa có DIE/FLOSS giải chuỗi |
+| Chuỗi/định dạng | Có DIE/FLOSS trong đề xuất | Đã có DIE 4.0.0/FLOSS 3.2.0 trong VM; .NET chỉ static strings; strings riêng giữ UTF-8 |
 | Python giải mã | pyinstxtractor + pycdc | Cả hai có thật; ca Python3.11 phát diagnostics, pycdas chỉ là fallback opcode |
 | Nhật ký suy nghĩ | Thought/Action/Observation | Lý do hành động ngắn, action/observation thật, không xuất nội bộ suy luận |
 

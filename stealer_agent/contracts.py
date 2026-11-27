@@ -4,7 +4,7 @@ from __future__ import annotations
 from jsonschema import Draft202012Validator
 
 PROTOCOL = "stealer-lab/1"
-ANALYSIS_TOOLS = ("identify", "decompile_dotnet", "strings", "python_ast", "extract_ioc", "unpack_pyinstaller", "decompile_python", "disassemble_python")
+ANALYSIS_TOOLS = ("identify", "detect_it_easy", "floss", "decompile_dotnet", "strings", "python_ast", "extract_ioc", "unpack_pyinstaller", "decompile_python", "disassemble_python")
 TOOLS = (*ANALYSIS_TOOLS, "read_evidence", "search_evidence", "test_yara")
 ATTACK = {
     "T1555.003": "Credentials from Web Browsers",
@@ -90,6 +90,7 @@ def validate_action(value: dict) -> dict:
     Draft202012Validator(ACTION_SCHEMA).validate(value)
     action, args = value["action"], value["arguments"]
     allowed = {
+        "detect_it_easy": {"sample"}, "floss": {"sample"},
         "identify": {"sample"}, "strings": {"sample"}, "python_ast": {"sample"},
         "decompile_dotnet": {"sample", "type_name"},
         "extract_ioc": {"sample", "evidence_id"},
@@ -181,9 +182,21 @@ def decision_schema(sample: str, allowed: list[str], evidence_ids: list[str], ca
         finish = _copy.deepcopy(_finish_action)
         finish["properties"]["report"] = _copy.deepcopy(REPORT_SCHEMA)
         finish["properties"]["report"]["properties"]["claims"]["minItems"] = 1
-        if citation_options:
-            finish["properties"]["report"]["properties"]["claims"]["items"]["properties"]["evidence"]["items"] = {
-                "enum": [ref['evidence_id'] + ':' + str(ref['line']) for ref in citation_options]}
+        typed_claims=[]
+        for kind in ('observation','behavior','ioc','attack'):
+            branch = _copy.deepcopy(CLAIM_SCHEMA)
+            branch['properties']['kind']={'const':kind}
+            if kind!='ioc':
+                branch['properties']['value']={'const':''}
+            if kind!='attack':
+                branch['properties']['technique_id']={'const':''}
+            else:
+                branch['properties']['technique_id']={'enum':list(ATTACK)}
+            if citation_options:
+                branch['properties']['evidence']['items']={'enum':[
+                    ref.get('citation_id',ref['evidence_id']+':'+str(ref['line'])) for ref in citation_options]}
+            typed_claims.append(branch)
+        finish['properties']['report']['properties']['claims']['items']={'anyOf':typed_claims}
         branches.append(finish)
     if not branches:
         raise ValueError("No valid next action is available")
@@ -191,13 +204,15 @@ def decision_schema(sample: str, allowed: list[str], evidence_ids: list[str], ca
 
 
 TOOL_DESCRIPTIONS = {
+    "detect_it_easy": "Detect It Easy CLI: signature-based format/compiler/packer hints. Fixed local database, no updates or sample execution. Args: sample.",
+    "floss": "FLOSS strings with category/address evidence. For managed .NET only static strings; native PE can use stack/tight/decoded emulation. Not executed behavior. Args: sample.",
     "disassemble_python": "pycdas fallback after pycdc failure: inspect opcodes/constants of entry_index. NOT complete decompilation; state the limitation.",
     "search_evidence": "Search literal text in a whole evidence record, e.g. Upload, WebClient, cookie, webhook; returns original cited lines. Not a distinct analysis tool.",
     "unpack_pyinstaller": "pyinstxtractor: list and extract entry scripts without executing; returns entry_index values.",
     "decompile_python": "pycdc: decompile one previously extracted entry_index. Unsupported opcodes fail explicitly.",
     "identify": "pefile: identify PE/CLR, SHA256, size; .py source recognised. Args: sample.",
     "decompile_dotnet": "ILSpy: decompile .NET without executing it. Args: sample, optional type_name.",
-    "strings": "Extract ASCII/UTF16 strings with offsets. Args: sample.",
+    "strings": "Extract UTF-8 (including Vietnamese), ASCII and ASCII-range UTF16LE strings with byte offsets. Not a decoder. Args: sample.",
     "python_ast": "Python ast.parse: static source features, never execution. Args: sample (.py).",
     "extract_ioc": "Extract IOC candidates from an existing evidence record. Args: sample,evidence_id.",
     "read_evidence": "Read another page; does not count as a distinct analysis tool. Args: sample,evidence_id,page.",

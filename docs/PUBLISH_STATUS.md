@@ -18,8 +18,8 @@ Repo chính: [duongthanhmong/PhanTichMaDoc_DoAn](https://github.com/duongthanhmo
 
 Model đã được phục hồi 8 member đúng hash; 5 mẫu đã được giải mã/kiểm hash trong VM; hai demo thật đã chạy lại trên lab gốc và một VM mới cùng host. Các receipt nằm ở deliverables/real-demo-evidence. Không thực thi mẫu; chưa kiểm trên máy vật lý thứ hai.
 
-Demo toàn hệ thống đã chạy trước bản sửa telemetry Linux khi kiểm CI; không chạy lại demo hậu sửa vì runtime đã dừng theo yêu cầu. VM phát triển cần sync source trong lần bật tiếp theo theo TEAM_SETUP. Không dùng CI hoặc kiểm tải Release để thay thế demo thật/đánh giá chất lượng.
+Receipt Release ghi demo/CI tại mốc buổi4. Đợt phát triển tiếp đã được người dùng cho phép bật runtime, tích hợp DIE/FLOSS và chạy thêm mẫu thật; xem STATUS và native-tools-and-navigation-runs.json. Không dùng CI hoặc kiểm tải Release thay demo/đánh giá chất lượng.
 
 Bản này chỉ đạt bằng chứng tích hợp buổi 4. Chưa fine-tune; các chỉ tiêu cuối môn còn mở. Đọc STATUS, training/README và CONG_VIEC_CON_LAI.
 
-Khóa cá nhân, seed/VM chứa khóa và raw logs không đưa lên Git/Release. Runtime đã dừng; [receipt tắt runtime](../deliverables/real-demo-evidence/runtime-stopped.json). File model/VM giữ cục bộ. Thành viên clone repo, tải Release rồi dựng khóa/VM riêng theo [TEAM_SETUP](TEAM_SETUP.md); không cần khóa MalwareBazaar để dùng bộ archive đã phát hành.
+Khóa cá nhân, seed/VM chứa khóa và raw logs không đưa lên Git/Release. [Receipt tắt runtime cũ](../deliverables/real-demo-evidence/runtime-stopped.json) là lịch sử đợt phát hành đầu, không đại diện trạng thái hiện tại. File model/VM giữ cục bộ. Thành viên clone repo, tải Release và dựng khóa/VM riêng theo [TEAM_SETUP](TEAM_SETUP.md); không cần khóa MalwareBazaar cho bộ archive đã phát hành.

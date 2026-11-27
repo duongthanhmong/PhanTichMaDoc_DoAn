@@ -28,6 +28,14 @@ def validate_report(raw: dict, evidence: dict, sample_sha256: str) -> dict:
                 errors.append("ioc_value_not_in_quote")
         if claim["kind"] == "attack" and claim["technique_id"] not in ATTACK:
             errors.append("unknown_attack_technique")
+        if claim['kind'] in ('behavior','attack'):
+            code_tools={'decompile_dotnet','decompile_python','disassemble_python','python_ast'}
+            if not any(evidence.get(ref['evidence_id'],{}).get('tool') in code_tools for ref in claim['evidence']):
+                errors.append('behavior_or_attack_requires_code_evidence_not_only_strings_or_ioc')
+        if claim['kind']!='ioc' and claim['value']:
+            errors.append('value_is_reserved_for_literal_ioc')
+        if claim['kind']!='attack' and claim['technique_id']:
+            errors.append('technique_id_requires_an_attack_claim')
         if errors:
             rejected.append({"claim": claim, "reasons": sorted(set(errors))})
         else:

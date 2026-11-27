@@ -34,4 +34,4 @@ Các tệp gốc được giữ nguyên byte và tên; bảng dưới là chỉ 
 
 Ảnh 12 nhắc bước huấn luyện trong quy trình AI nói chung. Ảnh 6/10 cho phép SLM local hoặc LLM API; từ ảnh đó không suy ra đã có fine-tuning trong dự án. Yêu cầu bổ sung về train được nhóm xác nhận qua trao đổi ngày 27/11/2026 nhưng cách train chưa được thầy làm rõ. Xem training/DECISION_LOG.md.
 
-Các hiệu chỉnh thiết kế so với đề xuất (Ubuntu thay FLARE-VM, pefile thay DIE tạm thời, strings chưa có FLOSS, context 4096, mẫu public và pycdas fallback) nằm trong THUYET_MINH_DU_AN.md.
+Các hiệu chỉnh thiết kế so với đề xuất (Ubuntu thay FLARE-VM, pefile bổ sung DIE, giới hạn managed static-only của FLOSS, mẫu public và pycdas fallback) nằm trong THUYET_MINH_DU_AN.md. Đề xuất gốc trong reference được giữ nguyên.

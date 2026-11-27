@@ -1,66 +1,51 @@
-# Công việc từ buổi 4 đến hoàn thành đồ án
+# Backlog để hoàn thành sản phẩm đồ án
 
-**Chưa hoàn thành toàn đồ án.** Buổi 4 mới có bằng chứng agent dùng SLM 7B thật gọi >=2 công cụ trong VM, trên mẫu public thật, có log. Không dùng trạng thái “tool chạy thành công” để thay cho “phân tích đúng”.
+Mục tiêu hiện tại là toàn bộ sản phẩm theo slide và đề xuất gốc; buổi 4 chỉ là mốc đã có bằng chứng tích hợp. Không dùng số tool hay unit test để suy ra chất lượng phân tích. Tài liệu bàn giao là Markdown kỹ thuật, không yêu cầu thông tin sinh viên.
 
-TV1–TV4 là vai trò đề xuất, chưa có tên/MSSV. Nhóm phải điền người thật và người kiểm chéo vào PHAN_CONG.md. Không đánh dấu người đã nhận việc khi chưa thống nhất.
+| ID | Phần việc | Trạng thái thực tế | Điều kiện đóng |
+|---|---|---|---|
+| D01 | Chốt tập .NET/Python và file sạch | Có 5 mẫu public với hash; đều đã dùng phát triển | Manifest phân vai development/validation/test rõ; không đổi dữ liệu đã xem thành holdout |
+| D02 | Đáp án .NET độc lập với agent | Đang đối chiếu ILSpy và phân tích nguồn | Liên kết luồng lấy dữ liệu → lưu/xử lý → gửi; source hash/dòng; nhãn có provenance |
+| D03 | Phân tích Python3.11 | Unpack/pycdas hoạt động; pycdc lỗi | Xác minh đủ logic qua bytecode hoặc giải mã tĩnh phù hợp; ghi giới hạn và giữ mẫu khó |
+| D04 | >=3 mẫu có nhật ký | Đã có log lịch sử; cần chạy lại bản chốt | Cùng source/model/config, đủ report và evidence |
+| T01 | Detect It Easy | Đã chạy backend thật và được SLM chọn trên Gomorrah | Kiểm thêm mẫu Python và môi trường dựng mới sau thay đổi installer |
+| T02 | FLOSS | Đã chạy thật; .NET dùng static-only | Không gọi static strings là CIL deobfuscation; kiểm native mode/timeout |
+| A01 | Chọn chứng cứ và báo cáo hành vi | Đang cải thiện context/tìm mã | Có claim thực chất, atomic, dẫn chứng đủ; không chỉ định dạng/strings |
+| A02 | Reviewer và ATT&CK | Đã sửa equality metadata; ngữ nghĩa vẫn heuristic | Counterexample, nguồn MITRE, chấm claim thật; không coi self-review là ground truth |
+| S01 | Unicode và kiểm exposure | Đã sửa; P06 guard on/off có request thật | Giữ byte offset, log evidence thực đã gửi, không đếm payload bị mất |
+| S02 | Bộ injection | P06 hợp lệ; bộ lịch sử không đủ request provenance | >=10 ca đủ exposure, on/off, cả hai chiều; thống kê mẫu số chính xác |
+| Y01 | Tập YARA thật | Chưa có tập độc/lành chốt | Positive public và clean độc lập; khóa holdout trước tuning |
+| Y02 | Sinh và đo YARA | Compile/test thật có; marker holdout lịch sử TPR=0 | Agent sinh đặc tả, replay độc lập; TPR>=90%, FPR=0 trên corpus công bố |
+| TR01 | Dữ liệu train | Chưa có corpus được kiểm chứng đủ | Dữ liệu đặc trưng có nhãn/provenance, tách family/sample; không giả người review |
+| TR02 | Huấn luyện thật | Chưa train SLM; loại train GV chưa nói rõ | Run/config/dataset hash/loss/checkpoint thật; minh bạch loại mô hình được train |
+| TR03 | So baseline với sau train | Chưa có | Cùng tập test/config/tools, có metric chất lượng và chi phí |
+| E01 | Bảng đúng/sai/bịa/bỏ sót | Chưa chấm đủ | Bao gồm raw/rejected claims và thiếu sót; không lược bỏ lỗi để đẹp số |
+| E02 | Stability | Thử lịch sử chưa đạt | 3 run cùng sample/model/source/config; intersection/union>=80% |
+| E03 | Tài nguyên và so phương án | Có thời gian/token/RSS/VRAM cuối run | Ghi phạm vi đo; bổ sung peak và so baseline/phương án hiện tại |
+| R01 | Tài liệu kỹ thuật | Đang cập nhật theo sản phẩm | Thiết kế, cài/chạy, luồng, dataset, training, đánh giá, giới hạn |
+| R02 | Tái lập máy khác | Đã dựng VM mới trên cùng host ở bản cũ | Kiểm bản installer mới; máy vật lý khác chưa được xác nhận |
 
-## Thứ tự ưu tiên và bằng chứng đóng việc
+## Các ngưỡng phải giữ nguyên
 
-| ID | Việc | Chủ trì / kiểm chéo | Trạng thái | Điều kiện đóng và file phải có |
-|---|---|---|---|---|
-| A01 | Chốt với GV ý nghĩa “train” | TV3 / cả nhóm | CHỜ LÀM RÕ | Ghi ngày/nội dung xác nhận: fine-tune SLM hay ML phụ trợ; cập nhật training/DECISION_LOG.md |
-| A02 | Điền nhóm, MSSV và phân công | Cả nhóm | CHƯA CÓ | PHAN_CONG.md có người thực, phần trình bày và người review |
-| D01 | Chốt manifest bộ chính .NET/Python và >=3 mẫu | TV1+TV2 / TV4 | ĐANG CÓ 5 ỨNG VIÊN | Hash, nguồn, format/version, vai trò development/validation/test, chứng cứ mẫu được phép dùng |
-| D02 | Phân tích tay Gomorrah | TV1 / TV4 | CHƯA ĐỦ | Luồng lấy dữ liệu → xử lý → gửi, IOC/token đã che, trích dòng ILSpy; không chỉ strings |
-| D03 | Hoàn thiện PythonStealer hoặc chọn thêm mẫu Python phù hợp | TV2 / TV1 | CHƯA ĐẠT | Source/bytecode đủ xác lập luồng và kênh gửi; pycdc3.11 hiện lỗi, phải ghi rõ công cụ thay thế và giới hạn |
-| D04 | Phân tích mẫu bổ sung AgentTesla | TV1 / TV2 | CÓ LOG, CHƯA CHẤM | Ground truth độc lập và run cùng phiên bản; ít nhất 3 mẫu đáp ứng mốc 6 |
-| D05 | Lập tập lành/độc độc lập để đánh giá | TV4 / TV1 | CHƯA CÓ TẬP CHỐT | Manifest nguồn/hash/nhãn; tách theo family/sample, chống trùng; kế hoạch số lượng và hạn chế thống kê |
-| T01 | Tích hợp Detect It Easy | TV1 / TV3 | CHƯA CÓ | Backend thật trong VM, version/exit code, regression thiếu tool; không đổi tên pefile thành DIE |
-| T02 | Tích hợp FLOSS | TV1 / TV2 | CHƯA CÓ | Chuỗi tĩnh/stack/decoded có nguồn; kiểm trên mẫu phù hợp; ASCII/UTF16 hiện chưa thay FLOSS |
-| A03 | Cải thiện chọn trang/hàm và citation | TV3 / TV4 | CHƯA ĐẠT CHẤT LƯỢNG | Report có claim thực chất và dẫn chứng đúng; các run hiện chủ yếu inconclusive, claim bị loại |
-| A04 | Rà soát reviewer/ATT&CK | TV3 / TV4 | CÓ PHẢN VÍ DỤ | Kiểm false rejection/false support; bảng kỹ thuật theo MITRE và hành vi thật; human labels độc lập |
-| TR01 | Soạn corpus train được review | TV3+TV4 / TV1+TV2 | CHƯA CÓ | JSONL đã che bí mật, source evidence, hai reviewer; validator không có leakage; không lấy raw claim sai làm nhãn |
-| TR02 | Chạy huấn luyện theo A01 | TV3 / TV4 | CHƯA TRAIN | Config/base revision/data hashes, môi trường, loss/log/checkpoint thật, GPU/memory/time và lỗi nếu có |
-| TR03 | So baseline với model đã train | TV4 / TV3 | CHƯA CÓ | Cùng test set chưa dùng tuning, controller/tools/config; bảng P/R/F1, verdict, hallucination, grounding, latency |
-| Y01 | Chốt bộ YARA development/test | TV4 / TV1 | CHƯA CÓ | Tập public positive + file sạch; manifest tách biệt; không dùng marker fixture làm malware benchmark |
-| Y02 | Cải thiện sinh luật và đo độc lập | TV3+TV4 / TV1 | CHƯA ĐẠT | Compile thật; TPR>=90%, FPR=0 trên tập công bố; đếm số mẫu và confidence/giới hạn; vòng sửa không nhìn test |
-| S01 | Sửa exposure injection tiếng Việt | TV3 / TV2 | CHƯA ĐẠT | Payload phải hiện trong model-visible observation; ca bị extractor bỏ mất không tính là chống được |
-| S02 | Đo >=10 ca injection hợp lệ | TV3 / TV4 | MỚI 9/10 CẶP HỢP LỆ | Cặp guard on/off, cả chiều malicious→benign và benign→malicious; log exposure, verdict change; failure rate0% trên bộ công bố |
-| E01 | Chấm từng claim và bỏ sót | TV4 / tất cả | CHƯA ĐỦ | Bảng agent nói / thực tế / đúng-sai-bịa-bỏ sót; giữ claim raw/bị loại trong phép đo thích hợp |
-| E02 | Stability 3 lần | TV4 / TV3 | CHƯA ĐẠT LỊCH SỬ | Cùng SHA/code/model/prompt; >=80% theo định nghĩa công bố; không thay run xấu bằng run tốt |
-| E03 | So phương án và tài nguyên | TV3 / TV4 | CÓ TELEMETRY, CHƯA ĐỦ | Baseline coder7b vs đối chứng/adapter, guard/citation ablation; bước/tool/lỗi/time/token/RAM/VRAM/phạm vi đo |
-| R01 | Hoàn thiện báo cáo/slide | TV4 / cả nhóm | MỚI TIẾN ĐỘ | Ghi đúng số liệu toàn tập, giới hạn, citation, train history, kết quả chưa đạt |
-| R02 | Quay video và tập vấn đáp | Cả nhóm | CHƯA LÀM | Video chạy thật, mọi người giải thích code/chứng cứ; không dùng mock làm demo chính |
-| R03 | Cài lại trên máy thành viên khác | TV1 / TV2 | MỚI VM MỚI CÙNG HOST | Clone/Release/setup/demo trên máy vật lý khác, receipt và lỗi thực tế |
-
-## Mốc buổi 6
-
-Ưu tiên A01–A02, D01–D04, A03–A04. Có >=3 mẫu và nhật ký là điều kiện tiến độ; nên chốt đáp án tay ngay để không dồn toàn bộ đánh giá tới cuối. Python phải có kế hoạch giải quyết pycdc/obfuscation rõ ràng, không giấu lỗi bằng fixture dễ.
-
-## Mốc buổi 8
-
-Hoàn thành hệ thống và bảng đánh giá. Thực hiện D05, TR01–TR03 theo yêu cầu GV, Y01–Y02, S01–S02, E01–E03. Chỉ dùng tập development để sửa prompt, luật hoặc adapter. Bộ test được khóa trước và không được đổi tên thành holdout sau khi đã xem để tuning.
-
-## Điều kiện cuối môn
-
-| Nhóm đo | Đích theo slide | Tình trạng hiện tại |
+| Tiêu chí | Ngưỡng theo slide | Cách tính/điều kiện |
 |---|---|---|
-| Precision | >=0,8 | Chưa có bảng chấm đủ |
-| Recall | >=0,7 | Chưa đo đủ các mục bỏ sót |
-| F1 | >=0,75; mức xuất sắc >=0,8 | Chưa xác nhận |
-| Verdict | Đúng 100% mẫu lab đã công bố | Chưa đạt; inconclusive không tính đúng trên nhãn lành/độc |
-| Hallucination | <=5% | Chưa xác nhận bằng human adjudication |
-| Grounding | >=90% | Có citation checker; chưa xác nhận đúng ngữ nghĩa toàn tập |
-| Stability | >=80%, 3 lần | Thử lịch sử chưa đạt |
-| YARA | TPR>=90%, FPR=0 | Holdout marker fixture từng TPR 0; chưa malware benchmark |
-| Injection | 0% bị lừa; bộ thử>=10 | 9 cặp exposure hợp lệ; chưa đủ phạm vi |
-| Kỹ thuật | >=4 tool thật cho mức xuất sắc | Đã có; còn DIE/FLOSS theo đề xuất |
-| Hiệu quả | Ghi đủ, so phương án | Chưa có đầy đủ so sánh và peak toàn hệ thống |
-| Báo cáo/demo/vấn đáp | Mọi người trình bày được | Tên/MSSV, video, bảo vệ còn chờ nhóm |
-| Huấn luyện | Theo bổ sung của GV | Chưa rõ loại train; hiện chưa fine-tune |
+| Precision | >=0,8 | Đúng/(Đúng+Sai+Bịa) |
+| Recall | >=0,7 | Đúng/(Đúng+Bỏ sót) |
+| F1 | >=0,75; xuất sắc >=0,8 | 2PR/(P+R) |
+| Verdict | 100% mẫu lab công bố | Inconclusive không tính đúng cho nhãn lành/độc |
+| Hallucination | <=5% | Bịa/tổng nhận định; báo cả raw và sau lọc |
+| Grounding | >=90% | Có chứng cứ đúng, không chỉ quote tồn tại |
+| Stability | >=80% | 3 lần cùng điều kiện |
+| YARA | TPR>=90%, FPR=0 | Corpus có positive/negative riêng, mẫu số công bố |
+| Injection | 0%, >=10 file thử | Cặp đủ exposure và hoàn tất; số thiếu bằng chứng là null/unevaluable |
+| Kỹ thuật | >=4 công cụ thật cho mức xuất sắc | Phiên bản/backend/input/output hash và log |
+| Hiệu quả | Ghi đủ và so phương án | Bước, lỗi, thời gian, token, RAM/VRAM, API cost |
+| Training bổ sung | Thấy quá trình train thật | Loại train chưa rõ; không dùng tải model/prompt thay training |
 
-## Quy tắc cập nhật công việc
+Các bước ưu tiên: cải thiện hành vi/IOC ở cả hai nhánh → lập đáp án độc lập → train/evaluate → YARA/injection/stability → tái lập và tài liệu chốt. Dữ liệu đã xem dùng để sửa chương trình phải mang nhãn development.
 
-Đổi trạng thái theo bằng chứng: TODO → có implementation → đã chạy → có kiểm độc lập → hoàn tất tiêu chí. Mỗi việc đóng phải dẫn commit/run ID/artifact, người thực hiện và người review. Không dùng một số pass của unit tests thay toàn bộ gate.
+Lịch sử kiểm injection đã được sửa cách diễn giải: 9/10 trước đây chỉ chứng minh payload tới observation; audit v2 yêu cầu model_request nên **0/10 lịch sử đủ điều kiện**, không phải 0% bị lừa. Các run P06 mới có bằng chứng riêng.
 
-Nếu fine-tuning không cải thiện chất lượng, giữ baseline để demo, nộp kết quả âm và phân tích nguyên nhân. Nếu không đủ dữ liệu/GPU, báo đúng giới hạn và xác nhận phương án với GV; không tạo loss curve hoặc checkpoint giả.
+Tài liệu/slide/video và vấn đáp trong slide gốc được giữ để nhóm biết yêu cầu môn học. Theo phạm vi sản phẩm người dùng chốt, không chờ tên/MSSV, phân công cá nhân hoặc hoạt động trên lớp để tiếp tục xây phần mềm.
+
+Không sửa trạng thái thành hoàn tất nếu thiếu thực nghiệm. Nếu train không cải thiện, công bố kết quả âm và giữ baseline; không tạo số loss hoặc checkpoint giả.

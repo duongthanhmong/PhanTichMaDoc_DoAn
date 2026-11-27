@@ -1,8 +1,8 @@
 # StealerLab — Đồ án Phân tích mã độc
 
-AI Agent ReAct dùng SLM cục bộ để phân tích tĩnh stealer .NET/Python. Mốc đầu tiên: **buổi 4, SLM thật gọi ít nhất hai công cụ thật trong VM và có nhật ký**.
+AI Agent ReAct dùng SLM cục bộ để phân tích tĩnh stealer .NET/Python. Mục tiêu hiện tại là **hoàn thành toàn bộ sản phẩm theo slide và đề xuất gốc**; mốc buổi 4 đã có bằng chứng tích hợp.
 
-**Đây là bản tiến độ buổi 4, chưa hoàn thành toàn đồ án.** Repo chính: [duongthanhmong/PhanTichMaDoc_DoAn](https://github.com/duongthanhmong/PhanTichMaDoc_DoAn). Source nằm ngay ở root; model và mẫu public mã hóa ở Release có khóa hash.
+**Sản phẩm đang phát triển, chưa đạt toàn bộ tiêu chí chất lượng.** Repo chính: [duongthanhmong/PhanTichMaDoc_DoAn](https://github.com/duongthanhmong/PhanTichMaDoc_DoAn). Source ở root; model và mẫu public mã hóa ở Release có khóa hash. Tài liệu bàn giao là Markdown kỹ thuật, không cần thông tin sinh viên.
 
 ## Giảng viên và thành viên nhóm bắt đầu tại đây
 
@@ -77,11 +77,13 @@ Linux VM Ubuntu 24.04, 2 GB RAM, 2 vCPU, host-only, không default gateway, khô
 | Công cụ | Backend | Phạm vi |
 |---|---|---|
 | identify | pefile + nhận dạng header | PE/CLR, hash, size, dấu hiệu PyInstaller |
+| detect_it_easy | DIE 4.0.0 | Database/compiler/packer hints, argv cố định trong VM |
+| floss | FLOSS 3.2.0 | .NET static-only; native PE có emulation bị giới hạn; không chạy mẫu |
 | decompile_dotnet | ILSpy 11.2.0.10050 | Dịch ngược .NET tĩnh |
 | unpack_pyinstaller | pyinstxtractor pinned + adapter giới hạn | Tách entry scripts, không chạy bytecode |
 | decompile_python | pycdc pinned | Báo lỗi rõ nếu bytecode không được hỗ trợ đầy đủ |
 | disassemble_python | pycdas pinned | Đọc opcode/constants khi pycdc lỗi; không coi là phục hồi source đầy đủ |
-| strings | ASCII + UTF-16 | Chuỗi tĩnh; chưa thay thế FLOSS giải chuỗi |
+| strings | UTF-8/ASCII + ASCII-range UTF16LE | Chuỗi tĩnh, offset byte; giữ tiếng Việt; không giải mã |
 | python_ast | ast.parse | Đặc trưng cú pháp, không import mẫu |
 | extract_ioc | regex | IOC ứng viên từ bằng chứng, không xác nhận exfiltration |
 | read/search_evidence | kho bằng chứng VM | Đọc/tìm dòng; không tính thêm công cụ phân tích |
@@ -91,7 +93,7 @@ Agent chọn tool; controller giới hạn lựa chọn, kiểm tên mẫu, hash
 
 ## Kết quả một lượt chạy
 
-- `events.jsonl`: model response, action, observation, lỗi, hash chain.
+- `events.jsonl`: model request/evidence hash, response, action, observation, lỗi, hash chain.
 - `model-replies.json`: phản hồi SLM thật.
 - `report.private.json`, `report.model-raw.json`: báo cáo đầy đủ tại máy.
 - `report.redacted.json`, `report.md`: bản che token theo các mẫu regex đã hỗ trợ.
@@ -116,9 +118,10 @@ Ví dụ đánh giá trống cho ra `null`, không tạo điểm giả. Bộ YAR
 - `docs/BUOI_4.md`: kịch bản demo và câu hỏi vấn đáp.
 - `docs/STATUS.md`: bằng chứng thực tế, giới hạn, việc còn lại.
 - `deliverables/StealerLab_Buoi4.pptx`: slide tiến độ 8 trang, có ghi chú nguồn.
-- `docs/BAO_CAO_TIEN_DO.md`: báo cáo tiến độ để nhóm chỉnh tên và rà soát.
+- `docs/BAO_CAO_TIEN_DO.md`: tài liệu lịch sử mốc tích hợp; trạng thái mới xem STATUS.
 - `docs/PHIEU_DANH_GIA.md`, `eval/review-worksheet.json`: phiếu claim thô, chưa tự gán nhãn đúng/sai.
-- `docs/PHAN_CONG.md`: phân công đề xuất và kịch bản video, chờ nhóm điền tên.
+- `docs/PHAN_CONG.md`: trách nhiệm module để tiếp nhận kỹ thuật, không chờ tên/MSSV.
+- `docs/NATIVE_TOOLS_AND_EXPOSURE.md`: tích hợp DIE/FLOSS, Unicode và sửa cách đo injection.
 - `docs/KIEN_TRUC.md`: thiết kế, lý do chọn VM, những điểm khác đề xuất gốc.
 - `docs/REUSE_DECISIONS.md`, `audit/AUDIT_REPORT.md`: lý do tận dụng/tự xây so với repo ban đầu.
 

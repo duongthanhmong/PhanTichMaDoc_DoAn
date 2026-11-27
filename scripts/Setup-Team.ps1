@@ -14,6 +14,7 @@ function Run-Python {
 if ($Stage -eq 'Download') {
     Run-Python -m pip install -r requirements-host.txt pycdlib==1.14.0
     Run-Python scripts/fetch_setup_assets.py
+    Run-Python scripts/fetch_analysis_tools.py
     Run-Python scripts/fetch_release_assets.py
     Run-Python scripts/restore_release_model.py
     Write-Output 'Assets verified. Configure VMware VMnet1 as documented, then run -Stage Prepare.'
