@@ -50,7 +50,7 @@ Lệnh này dùng corpus numeric đã commit, ghi một thư mục experiment m�
 .\.venv\Scripts\python.exe scripts/verify_lab.py
 ```
 
-Trọng số/bias tái lập giống nhau; timestamp run mới và hash file checkpoint có thể khác vì metadata. Test phần mềm kiểm tái lập trọng số, loss giảm và việc đảo nhãn validation/test không ảnh hưởng trọng số. Không chạy sync giữa một batch inference.
+Trọng số/bias tái lập trong sai số tuyệt đối 1e-12 giữa Windows CRT và Linux libm; timestamp run mới và hash file checkpoint có thể khác vì metadata/bit float cuối. Test phần mềm kiểm tái lập trọng số, loss giảm và việc đảo nhãn validation/test không ảnh hưởng trọng số. Không chạy sync giữa một batch inference.
 
 Thu lại dữ liệu gốc cần VM và output tương ứng. `scripts/collect_retrieval_candidates.py` chỉ xuất đặc trưng có giới hạn. `build_ranker_dataset.py` khóa hash lần thu đã review; không tái dùng nhãn khi dữ liệu thay đổi. Cần bổ sung annotation độc lập của người phân tích, thêm sample/family và test thật chưa dùng phát triển trước khi tuyên bố mô hình tổng quát tốt.
 

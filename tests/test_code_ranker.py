@@ -1,6 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
+import pytest
 
 from training.train_ranker import train
 from vm_tools.code_search import FEATURES, MODEL_PATH, load_model, select_contexts
@@ -12,7 +13,9 @@ def test_frozen_training_reproduces_checkpoint_without_test_updates():
     data=json.loads(raw); model=load_model()
     w,b,history=train(data)
     assert model['dataset_sha256']==hashlib.sha256(raw).hexdigest()
-    assert w==model['weights'] and b==model['bias']
+    # Windows CRT and Linux libm may differ at the last floating-point bit.
+    assert w==pytest.approx(model['weights'],rel=0,abs=1e-12)
+    assert b==pytest.approx(model['bias'],rel=0,abs=1e-12)
     assert history[-1]['train_binary_cross_entropy_plus_l2']<history[0]['train_binary_cross_entropy_plus_l2']
     for row in data['rows']:
         if row['split']!='train': row['label']=1-row['label']
