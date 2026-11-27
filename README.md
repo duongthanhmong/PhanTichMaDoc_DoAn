@@ -50,7 +50,7 @@ Bằng chứng đã kiểm hash chain: `deliverables/real-demo-evidence/receipt.
 
 Bắt đầu tại [TEAM_SETUP.md](docs/TEAM_SETUP.md): clone source, tải đúng model/mẫu từ Release, dựng VM với khóa riêng, nhập mẫu bên trong VM và chạy cả hai demo.
 
-Mô hình khoảng 4,68 GB được chia thành 3 asset Release, cùng 5 mẫu public mã hóa và 2 manifest. `config/release-assets.lock.json` khóa SHA256 từng asset. Cài tool từ nguồn chính thức theo `config/setup-assets.lock.json`. Khóa cá nhân, VM chứa khóa và log thô không thuộc gói công khai. Release chỉ dùng được sau khi người duy trì đã upload; xem [trạng thái phát hành](docs/PUBLISH_STATUS.md).
+Mô hình khoảng 4,68 GB được chia thành 3 asset Release, cùng 5 mẫu public mã hóa và 2 manifest. `config/release-assets.lock.json` khóa SHA256 từng asset. Cài tool từ nguồn chính thức theo `config/setup-assets.lock.json`. Khóa cá nhân, VM chứa khóa và log thô không thuộc gói công khai. Đã upload và kiểm đủ 10 asset: [tải Release](https://github.com/duongthanhmong/PhanTichMaDoc_DoAn/releases/tag/buoi4-real-demo-20261127), xem [biên bản phát hành](docs/PUBLISH_STATUS.md).
 
 ```powershell
 .\scripts\Stop-Lab.ps1
@@ -122,7 +122,7 @@ Ví dụ đánh giá trống cho ra `null`, không tạo điểm giả. Bộ YAR
 - `docs/KIEN_TRUC.md`: thiết kế, lý do chọn VM, những điểm khác đề xuất gốc.
 - `docs/REUSE_DECISIONS.md`, `audit/AUDIT_REPORT.md`: lý do tận dụng/tự xây so với repo ban đầu.
 
-Source/Release được chuẩn bị để công bố theo yêu cầu nhóm; video thật chưa ghi. Không coi unit test hoặc fixture là nghiệm thu cuối. Các chỉ số chất lượng phải tính từ nhận định đối chiếu đáp án độc lập trên bộ public đã chốt.
+Source/Release đã công bố theo yêu cầu nhóm; video thật chưa ghi. Không coi unit test hoặc fixture là nghiệm thu cuối. Các chỉ số chất lượng phải tính từ nhận định đối chiếu đáp án độc lập trên bộ public đã chốt.
 
 ## Kiểm tra lại môi trường và log
 

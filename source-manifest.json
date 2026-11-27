@@ -70,9 +70,19 @@
     "sha256": "e6cd2ba91bc3745d612c9bbc7f8defeae42b5f349233e4b5d9b382b5f77c57a5"
   },
   {
+    "path": "deliverables/real-demo-evidence/publication-verification.json",
+    "bytes": 3503,
+    "sha256": "5aacb77e70c27092cc04798696e7e0858917993edba9f46bc1c9c28c11eac60e"
+  },
+  {
     "path": "deliverables/real-demo-evidence/receipt.json",
     "bytes": 10410,
     "sha256": "bc1459beb35fda36f09a188a20d840c01c0cc9aef906f7ebd7206f7503fb698a"
+  },
+  {
+    "path": "deliverables/real-demo-evidence/runtime-stopped.json",
+    "bytes": 393,
+    "sha256": "6da2c92f83aecb503d926867e896c0384f513ead75ddd3094fe15e31cd6951e3"
   },
   {
     "path": "deliverables/StealerLab_Buoi4.pptx",
@@ -126,8 +136,8 @@
   },
   {
     "path": "docs/PUBLISH_STATUS.md",
-    "bytes": 1246,
-    "sha256": "ef418bad37481fabf61b8131dc2aa5aacd04abb3b3d73fdb40165e23aa4afa55"
+    "bytes": 3116,
+    "sha256": "1b7310854243a85d0aa7478eaa14e15c2389809f0d3bc38bd16f77ee9da54de0"
   },
   {
     "path": "docs/reference/1-Ảnh-1.jpg",
@@ -296,8 +306,8 @@
   },
   {
     "path": "README.md",
-    "bytes": 9879,
-    "sha256": "bc604fba686ad407c6633cf129049bcb85748fa94473017f457d1e62553db8fa"
+    "bytes": 9934,
+    "sha256": "9a90d4faf7e1ea6189f9098fa4d4625aaf9580f0891c96822bfdaef958cad89b"
   },
   {
     "path": "requirements-dev.lock.txt",

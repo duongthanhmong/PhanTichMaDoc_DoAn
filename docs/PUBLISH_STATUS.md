@@ -1,11 +1,25 @@
-# Trạng thái phát hành
+# Trạng thái phát hành đã kiểm chứng
 
-Repo được nhóm chỉ định: https://github.com/duongthanhmong/PhanTichMaDoc_DoAn (public). Source nằm ngay ở root. Tài khoản người dùng có quyền quản trị; không thêm AI/co-author/collaborator.
+Repo chính: [duongthanhmong/PhanTichMaDoc_DoAn](https://github.com/duongthanhmong/PhanTichMaDoc_DoAn), public. Source và tài liệu nằm ngay tại root.
 
-Release: buoi4-real-demo-20261127. Đợt phát hành gồm 10 asset: 3 phần model,5 archive mẫu mã hóa,2 manifest, tổng 4.723.303.595byte. SHA256 khóa tại config/release-assets.lock.json. Upload được giữ draft đến khi kiểm đủ size/digest trên GitHub; receipt công bố bổ sung sau xác minh.
+**Release đã công bố:** [buoi4-real-demo-20261127](https://github.com/duongthanhmong/PhanTichMaDoc_DoAn/releases/tag/buoi4-real-demo-20261127).
 
-Model đã phục hồi 8 member đúng hash; 5 mẫu đã giải mã/kiểm hash trong VM; hai demo thật đã chạy lại trên lab gốc và VM mới. Chi tiết ở deliverables/real-demo-evidence. Không thực thi mẫu. Chưa kiểm máy vật lý thứ hai.
+- Release gắn commit `13e6d62cf7009db3ce909c5d6a9f0cdbc6f1fdc6`. Các commit tài liệu/receipt tiếp theo nằm trên main; không đổi tag hoặc sửa lịch sử.
+- Đã upload đủ **10 asset**, tổng **4.723.303.595 byte**: 3 phần model, 5 archive mẫu public mã hóa và 2 manifest.
+- Dung lượng, trạng thái uploaded và SHA256 do GitHub trả về khớp toàn bộ `config/release-assets.lock.json`.
+- Đã tải không đăng nhập cả 7 tệp nhỏ và kiểm SHA256. Ba phần model đã thử HTTP range 1.024 byte/part, khớp phần đầu file local. Toàn bộ SHA256 các part được kiểm qua digest phía GitHub; không tuyên bố đã tải lại toàn bộ 4,68 GB qua mạng.
+- Remote Git tree/blob của commit Release khớp toàn bộ 151 tệp source local lúc công bố.
+- GitHub Actions của commit Release: [49 kiểm thử đạt trên Ubuntu](https://github.com/duongthanhmong/PhanTichMaDoc_DoAn/actions/runs/46013999142). Không chạy model, VM hoặc mã độc trong CI.
+- Author/committer của các commit mới là tài khoản duongthanhmong; không có AI co-author, không cấp collaborator cho công cụ. Lịch sử initial commit của repo được giữ.
 
-Bản này chỉ đạt bằng chứng tích hợp buổi 4. Chưa fine-tune; các metric cuối môn còn mở. Đọc STATUS, training/README và CONG_VIEC_CON_LAI.
+[Biên bản kiểm công bố](../deliverables/real-demo-evidence/publication-verification.json) ghi thời điểm, commit và từng asset. Bản này chỉ có metadata đã rà soát; không có khóa hoặc mẫu giải mã.
 
-Khóa cá nhân, seed/VM chứa khóa và raw logs không đưa lên Git/Release. Runtime đã dừng theo yêu cầu; file model/VM giữ cục bộ. Sau khi clone, mỗi thành viên dựng khóa/VM riêng theo TEAM_SETUP.
+## Giới hạn bằng chứng
+
+Model đã được phục hồi 8 member đúng hash; 5 mẫu đã được giải mã/kiểm hash trong VM; hai demo thật đã chạy lại trên lab gốc và một VM mới cùng host. Các receipt nằm ở deliverables/real-demo-evidence. Không thực thi mẫu; chưa kiểm trên máy vật lý thứ hai.
+
+Demo toàn hệ thống đã chạy trước bản sửa telemetry Linux khi kiểm CI; không chạy lại demo hậu sửa vì runtime đã dừng theo yêu cầu. VM phát triển cần sync source trong lần bật tiếp theo theo TEAM_SETUP. Không dùng CI hoặc kiểm tải Release để thay thế demo thật/đánh giá chất lượng.
+
+Bản này chỉ đạt bằng chứng tích hợp buổi 4. Chưa fine-tune; các chỉ tiêu cuối môn còn mở. Đọc STATUS, training/README và CONG_VIEC_CON_LAI.
+
+Khóa cá nhân, seed/VM chứa khóa và raw logs không đưa lên Git/Release. Runtime đã dừng; [receipt tắt runtime](../deliverables/real-demo-evidence/runtime-stopped.json). File model/VM giữ cục bộ. Thành viên clone repo, tải Release rồi dựng khóa/VM riêng theo [TEAM_SETUP](TEAM_SETUP.md); không cần khóa MalwareBazaar để dùng bộ archive đã phát hành.
