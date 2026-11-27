@@ -456,8 +456,8 @@
   },
   {
     "path": "scripts/publish_coursework.py",
-    "bytes": 5393,
-    "sha256": "56cf08bfa57c9ea6e7eab9cd1f5474b95e1c3517941e93ee3949c738e9c71f6a"
+    "bytes": 5427,
+    "sha256": "d103366633f154a42e7b725fa9e014cc0e9885fcd1f43898a255637f96952fa8"
   },
   {
     "path": "scripts/pull_course_model.py",

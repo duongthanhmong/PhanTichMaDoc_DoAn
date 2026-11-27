@@ -13,7 +13,7 @@ REPO=ROOT if (ROOT/'.git').is_dir() else ROOT/'private/delivery-repo'
 
 
 def run(args,**kw):
-    return subprocess.check_output(args,text=True,**kw).strip()
+    return subprocess.check_output(args,text=True,encoding='utf-8',**kw).strip()
 
 
 def main():
@@ -49,7 +49,7 @@ def main():
     if run(['git','ls-remote','origin','refs/heads/main'],cwd=REPO).split()[0]!=head:
         raise RuntimeError('Remote main did not match pushed commit')
     tag=lock['tag']
-    existing=subprocess.run(['gh','release','view',tag,'--repo',remote,'--json','isDraft,targetCommitish'],capture_output=True,text=True)
+    existing=subprocess.run(['gh','release','view',tag,'--repo',remote,'--json','isDraft,targetCommitish'],capture_output=True,text=True,encoding='utf-8')
     if existing.returncode==0:
         if not json.loads(existing.stdout)['isDraft']:
             raise RuntimeError('Release already public; no silent replacement')
